@@ -1,10 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArticleCollectionPage } from "#/components/articles/article-collection-page";
-
 import { sampleArticle, sampleArticles, sampleTags } from "#/stories/fixtures";
 import { collectionActions } from "#/stories/helpers";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Articles/Collection page",
 	component: ArticleCollectionPage,
 	args: {
@@ -28,16 +27,15 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ArticleCollectionPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Populated: Story = {};
-export const Empty: Story = { args: { articles: [], total: 0, totalPages: 0 } };
-export const Selection: Story = {
+export const Populated = meta.story();
+export const Empty = meta.story({
+	args: { articles: [], total: 0, totalPages: 0 },
+});
+export const Selection = meta.story({
 	args: {
 		selected: new Set([sampleArticle.id]),
 		selectedIds: [sampleArticle.id],
 	},
-};
+});

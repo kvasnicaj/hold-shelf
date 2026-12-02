@@ -1,23 +1,22 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { AppLayout } from "#/components/layout/app-layout";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/App shell",
 	component: AppLayout,
 	parameters: { layout: "fullscreen", routePath: "/app/home", appShell: true },
 	tags: ["!autodocs"],
-} satisfies Meta<typeof AppLayout>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Home: Story = {};
-export const Library: Story = { parameters: { routePath: "/app/archive" } };
-export const Reading: Story = {
+export const Home = meta.story();
+export const Library = meta.story({
+	parameters: { routePath: "/app/archive" },
+});
+export const Reading = meta.story({
 	parameters: { routePath: "/app/home#article=article-1" },
-};
-export const Phone: Story = {
+});
+export const Phone = meta.story({
 	parameters: {
 		mockScenario: "full-shelf",
 		viewport: {
@@ -42,8 +41,8 @@ export const Phone: Story = {
 			nav.getBoundingClientRect().top,
 		);
 	},
-};
-export const SaveAndReadWithKeyboard: Story = {
+});
+export const SaveAndReadWithKeyboard = meta.story({
 	play: async ({ canvas, canvasElement, step }) => {
 		const body = within(canvasElement.ownerDocument.body);
 		await canvas.findByRole("heading", { name: "Make time for a good read" });
@@ -87,8 +86,8 @@ export const SaveAndReadWithKeyboard: Story = {
 			},
 		);
 	},
-};
-export const PhoneSaveFlow: Story = {
+});
+export const PhoneSaveFlow = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
 	play: async ({ canvas, canvasElement, step }) => {
 		const body = within(canvasElement.ownerDocument.body);
@@ -122,4 +121,4 @@ export const PhoneSaveFlow: Story = {
 			).toBeVisible();
 		});
 	},
-};
+});

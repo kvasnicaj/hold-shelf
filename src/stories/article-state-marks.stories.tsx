@@ -1,16 +1,15 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArticleStateMarks } from "#/components/articles/article-state-marks";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Articles/State marks",
 	component: ArticleStateMarks,
 	args: { isRead: false, isFavorite: false },
-} satisfies Meta<typeof ArticleStateMarks>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Unread: Story = {};
-export const Read: Story = { args: { isRead: true } };
-export const UnreadFavorite: Story = { args: { isFavorite: true } };
-export const ReadFavorite: Story = { args: { isRead: true, isFavorite: true } };
+export const Unread = meta.story();
+export const Read = meta.story({ args: { isRead: true } });
+export const UnreadFavorite = meta.story({ args: { isFavorite: true } });
+export const ReadFavorite = meta.story({
+	args: { isRead: true, isFavorite: true },
+});

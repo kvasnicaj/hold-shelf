@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
-import type { StorybookConfig } from "@storybook/react-vite";
+import { defineMain } from "@storybook/react-vite/node";
 
-const config: StorybookConfig = {
+export default defineMain({
 	stories: ["../src/**/*.stories.@(ts|tsx)"],
 	addons: [
 		"@storybook/addon-docs",
@@ -20,8 +20,28 @@ const config: StorybookConfig = {
 			},
 		},
 	},
+	storySorts: [
+		{
+			order: [
+				"Brand",
+				"UI",
+				"Layout",
+				"Articles",
+				"Reader",
+				"Library",
+				"Tags",
+				"Home",
+				"Search",
+				"Save",
+				"Settings",
+				"Shortcuts",
+				"Theme",
+				"Public",
+				"Documentation",
+				"Pages",
+			],
+		},
+	],
 	staticDirs: ["../public"],
 	core: { disableTelemetry: true },
-};
-
-export default config;
+});

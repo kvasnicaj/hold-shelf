@@ -1,16 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { TopBar } from "#/components/layout/top-bar";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/Top bar",
 	component: TopBar,
 	parameters: { layout: "fullscreen", routePath: "/app/articles" },
 	tags: ["!autodocs"],
-} satisfies Meta<typeof TopBar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Phone: Story = {
+export const Phone = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
+});

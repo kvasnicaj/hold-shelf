@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FavoritesPage } from "#/components/favorites/favorites-page";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Pages/Favorites",
 	component: FavoritesPage,
 	parameters: { layout: "fullscreen", routePath: "/app/favorites" },
@@ -13,16 +13,13 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof FavoritesPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const Empty: Story = { parameters: { mockScenario: "empty" } };
-export const SearchNoResults: Story = {
+export const Default = meta.story();
+export const Empty = meta.story({ parameters: { mockScenario: "empty" } });
+export const SearchNoResults = meta.story({
 	parameters: { routePath: "/app/favorites?q=unmatched-example" },
-};
-export const Phone: Story = {
+});
+export const Phone = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
+});

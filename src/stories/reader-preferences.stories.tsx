@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ReaderPreferences } from "#/components/article-reader/reader-preferences";
 import { sampleSettings } from "#/stories/fixtures";
 import { useStoryState } from "#/stories/use-story-state";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Reader/Preferences",
 	component: ReaderPreferences,
 	args: { settings: sampleSettings, onChange: fn() },
@@ -20,12 +20,9 @@ const meta = {
 			/>
 		);
 	},
-} satisfies Meta<typeof ReaderPreferences>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
 	play: async ({ canvas, canvasElement, args }) => {
 		await userEvent.click(
 			canvas.getByRole("button", { name: "Reading settings" }),
@@ -45,8 +42,8 @@ export const Default: Story = {
 		await userEvent.click(settings.getByRole("radio", { name: "Sans" }));
 		await expect(settings.getByRole("radio", { name: "Sans" })).toBeChecked();
 	},
-};
-export const LargeSans: Story = {
+});
+export const LargeSans = meta.story({
 	args: { settings: { fontSize: 24, width: "wide", font: "sans" } },
 	play: async ({ canvas, canvasElement }) => {
 		await userEvent.click(
@@ -68,4 +65,4 @@ export const LargeSans: Story = {
 			settings.getByRole("button", { name: "Larger text" }),
 		).toBeEnabled();
 	},
-};
+});

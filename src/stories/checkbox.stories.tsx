@@ -1,17 +1,14 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { Checkbox } from "#/components/ui/checkbox";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Checkbox",
 	component: Checkbox,
 	args: { "aria-label": "Select article", onCheckedChange: fn() },
-} satisfies Meta<typeof Checkbox>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Unchecked: Story = {};
-export const Checked: Story = { args: { defaultChecked: true } };
-export const Indeterminate: Story = { args: { checked: "indeterminate" } };
-export const Disabled: Story = { args: { disabled: true } };
+export const Unchecked = meta.story();
+export const Checked = meta.story({ args: { defaultChecked: true } });
+export const Indeterminate = meta.story({ args: { checked: "indeterminate" } });
+export const Disabled = meta.story({ args: { disabled: true } });

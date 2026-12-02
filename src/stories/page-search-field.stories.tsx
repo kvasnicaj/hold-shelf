@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { PageSearchField } from "#/components/layout/page-search-field";
 import { useStoryState } from "#/stories/use-story-state";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/Search field",
 	component: PageSearchField,
 	args: {
@@ -31,11 +31,8 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof PageSearchField>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Empty: Story = {};
-export const Filled: Story = { args: { value: "reading" } };
-export const Debounced: Story = { args: { debounceMs: 250 } };
+export const Empty = meta.story();
+export const Filled = meta.story({ args: { value: "reading" } });
+export const Debounced = meta.story({ args: { debounceMs: 250 } });

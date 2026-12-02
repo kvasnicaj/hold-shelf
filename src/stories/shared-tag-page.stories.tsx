@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SharedTagPage } from "#/components/shared-tag/shared-tag-page";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Pages/Shared list",
 	component: SharedTagPage,
 	parameters: {
@@ -9,13 +9,10 @@ const meta = {
 		routePath: "/share/storybook-example-sharing-link",
 	},
 	tags: ["!autodocs"],
-} satisfies Meta<typeof SharedTagPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const Empty: Story = { parameters: { mockScenario: "empty" } };
-export const Phone: Story = {
+export const Default = meta.story();
+export const Empty = meta.story({ parameters: { mockScenario: "empty" } });
+export const Phone = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
+});

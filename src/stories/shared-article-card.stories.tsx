@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SharedArticleCard } from "#/components/shared-tag/shared-article-card";
-
 import { sampleArticle } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Public/Shared article card",
 	component: SharedArticleCard,
 	args: { article: sampleArticle },
@@ -14,13 +13,10 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof SharedArticleCard>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const UrlOnly: Story = {
+export const Default = meta.story();
+export const UrlOnly = meta.story({
 	args: {
 		article: {
 			...sampleArticle,
@@ -29,4 +25,4 @@ export const UrlOnly: Story = {
 			hostname: null,
 		},
 	},
-};
+});

@@ -1,19 +1,16 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent } from "storybook/test";
 import { SavePage } from "#/components/save/save-page";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Pages/Save link",
 	component: SavePage,
 	args: { url: "https://example.com/new-article" },
 	parameters: { layout: "fullscreen" },
 	tags: ["!autodocs"],
-} satisfies Meta<typeof SavePage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Confirm: Story = {
+export const Confirm = meta.story({
 	play: async ({ canvas }) => {
 		await userEvent.click(canvas.getByRole("button", { name: "Save article" }));
 		await expect(
@@ -23,9 +20,9 @@ export const Confirm: Story = {
 			canvas.getByRole("link", { name: "Open Unread" }),
 		).toBeVisible();
 	},
-};
-export const MissingUrl: Story = { args: { url: undefined } };
-export const DuplicateOnSave: Story = {
+});
+export const MissingUrl = meta.story({ args: { url: undefined } });
+export const DuplicateOnSave = meta.story({
 	parameters: { mockScenario: "duplicate" },
 	play: async ({ canvas }) => {
 		await userEvent.click(canvas.getByRole("button", { name: "Save article" }));
@@ -34,8 +31,8 @@ export const DuplicateOnSave: Story = {
 		).toBeVisible();
 		await expect(canvas.getByText(/already in your library/i)).toBeVisible();
 	},
-};
-export const FailureOnSave: Story = {
+});
+export const FailureOnSave = meta.story({
 	parameters: { mockScenario: "error" },
 	play: async ({ canvas }) => {
 		await userEvent.click(canvas.getByRole("button", { name: "Save article" }));
@@ -46,4 +43,4 @@ export const FailureOnSave: Story = {
 			canvas.getByRole("button", { name: "Try saving again" }),
 		).toBeEnabled();
 	},
-};
+});

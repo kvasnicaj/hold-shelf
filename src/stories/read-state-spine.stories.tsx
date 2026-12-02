@@ -1,14 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ReadStateSpine } from "#/components/articles/read-state-spine";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Articles/Read state spine",
 	component: ReadStateSpine,
 	args: { isRead: false },
-} satisfies Meta<typeof ReadStateSpine>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Unread: Story = {};
-export const Read: Story = { args: { isRead: true } };
+export const Unread = meta.story();
+export const Read = meta.story({ args: { isRead: true } });

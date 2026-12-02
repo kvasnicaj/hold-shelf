@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SidebarTagsSection } from "#/components/layout/sidebar-tags-section";
-
 import { sampleTags } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/Sidebar tags",
 	component: SidebarTagsSection,
 	args: { tags: sampleTags, currentPath: "/app/tags", activeTagId: "design" },
@@ -14,10 +13,7 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof SidebarTagsSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Populated: Story = {};
-export const Empty: Story = { args: { tags: [] } };
+export const Populated = meta.story();
+export const Empty = meta.story({ args: { tags: [] } });

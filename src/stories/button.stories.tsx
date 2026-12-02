@@ -1,9 +1,9 @@
 import { Plus } from "@phosphor-icons/react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { Button } from "#/components/ui/button";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Button",
 	component: Button,
 	args: { children: "Save a link", onClick: fn() },
@@ -35,22 +35,19 @@ const meta = {
 			],
 		},
 	},
-} satisfies Meta<typeof Button>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Primary: Story = {};
-export const Secondary: Story = { args: { variant: "secondary" } };
-export const Outline: Story = { args: { variant: "outline" } };
-export const Ghost: Story = { args: { variant: "ghost" } };
-export const Link: Story = {
+export const Primary = meta.story();
+export const Secondary = meta.story({ args: { variant: "secondary" } });
+export const Outline = meta.story({ args: { variant: "outline" } });
+export const Ghost = meta.story({ args: { variant: "ghost" } });
+export const Link = meta.story({
 	args: { variant: "link", children: "Open original" },
-};
-export const Destructive: Story = {
+});
+export const Destructive = meta.story({
 	args: { variant: "destructive", children: "Delete forever" },
-};
-export const Sizes: Story = {
+});
+export const Sizes = meta.story({
 	render: (args) => (
 		<div className="flex flex-wrap items-center gap-3">
 			{(["xs", "sm", "default", "lg"] as const).map((size) => (
@@ -60,12 +57,12 @@ export const Sizes: Story = {
 			))}
 		</div>
 	),
-};
-export const DeleteForever: Story = {
+});
+export const DeleteForever = meta.story({
 	args: { variant: "destructive-outline", children: "Delete forever" },
-};
-export const Disabled: Story = { args: { disabled: true } };
-export const WithIcon: Story = {
+});
+export const Disabled = meta.story({ args: { disabled: true } });
+export const WithIcon = meta.story({
 	args: {
 		children: (
 			<>
@@ -74,7 +71,7 @@ export const WithIcon: Story = {
 			</>
 		),
 	},
-};
-export const IconTouch: Story = {
+});
+export const IconTouch = meta.story({
 	args: { size: "icon-touch", "aria-label": "Save a link", children: <Plus /> },
-};
+});

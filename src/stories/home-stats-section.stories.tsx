@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { HomeStatsSection } from "#/components/home/home-stats-section";
-
 import { sampleStats } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Home/Stats",
 	component: HomeStatsSection,
 	args: { stats: sampleStats },
@@ -14,12 +13,9 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof HomeStatsSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Populated: Story = {};
-export const Empty: Story = {
+export const Populated = meta.story();
+export const Empty = meta.story({
 	args: { stats: { total: 0, unread: 0, savedThisWeek: 0, readThisWeek: 0 } },
-};
+});
