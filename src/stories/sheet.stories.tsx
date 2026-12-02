@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "#/components/ui/button";
 import {
 	Sheet,
@@ -10,8 +9,9 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from "#/components/ui/sheet";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Sheet",
 	parameters: { docs: { story: { inline: false, height: "480px" } } },
 	component: Sheet,
@@ -37,14 +37,11 @@ const meta = {
 			</SheetContent>
 		</Sheet>
 	),
-} satisfies Meta<typeof Sheet>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Right: Story = {};
-export const Open: Story = { args: { defaultOpen: true } };
-export const Bottom: Story = {
+export const Right = meta.story();
+export const Open = meta.story({ args: { defaultOpen: true } });
+export const Bottom = meta.story({
 	render: (args) => (
 		<Sheet {...args} defaultOpen>
 			<SheetTrigger asChild>
@@ -63,4 +60,4 @@ export const Bottom: Story = {
 			</SheetContent>
 		</Sheet>
 	),
-};
+});

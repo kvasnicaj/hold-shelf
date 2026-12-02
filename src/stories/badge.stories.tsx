@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Badge } from "#/components/ui/badge";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Badge",
 	component: Badge,
 	args: { children: "Design", variant: "secondary" },
@@ -18,18 +18,15 @@ const meta = {
 			],
 		},
 	},
-} satisfies Meta<typeof Badge>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Secondary: Story = {};
-export const Primary: Story = {
+export const Secondary = meta.story();
+export const Primary = meta.story({
 	args: { variant: "default", children: "Unread" },
-};
-export const Outline: Story = { args: { variant: "outline" } };
-export const Destructive: Story = {
+});
+export const Outline = meta.story({ args: { variant: "outline" } });
+export const Destructive = meta.story({
 	args: { variant: "destructive", children: "Unavailable" },
-};
-export const Ghost: Story = { args: { variant: "ghost" } };
-export const Link: Story = { args: { variant: "link" } };
+});
+export const Ghost = meta.story({ args: { variant: "ghost" } });
+export const Link = meta.story({ args: { variant: "link" } });

@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArticleMetaLine } from "#/components/articles/article-meta-line";
-
 import { sampleTags } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Articles/Metadata",
 	component: ArticleMetaLine,
 	args: {
@@ -18,11 +17,8 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ArticleMetaLine>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const WithTags: Story = {};
-export const WithoutTags: Story = { args: { tags: [] } };
-export const WithoutHostname: Story = { args: { hostname: null } };
+export const WithTags = meta.story();
+export const WithoutTags = meta.story({ args: { tags: [] } });
+export const WithoutHostname = meta.story({ args: { hostname: null } });

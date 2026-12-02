@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AccountMenuItems } from "#/components/layout/account-menu-items";
 import { Button } from "#/components/ui/button";
 import {
@@ -6,8 +5,9 @@ import {
 	DropdownMenuContent,
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/Account menu items",
 	component: AccountMenuItems,
 	render: () => (
@@ -20,9 +20,6 @@ const meta = {
 			</DropdownMenuContent>
 		</DropdownMenu>
 	),
-} satisfies Meta<typeof AccountMenuItems>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

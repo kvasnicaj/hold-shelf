@@ -1,12 +1,12 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { TagPickerPanel } from "#/components/tags/tag-picker-panel";
 import { useTagPicker } from "#/components/tags/use-tag-picker";
 import { Button } from "#/components/ui/button";
 import { Popover, PopoverTrigger } from "#/components/ui/popover";
 import { sampleArticle } from "#/stories/fixtures";
 import { articleActions } from "#/stories/helpers";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Tags/Picker panel",
 	render: function Render() {
 		const picker = useTagPicker({
@@ -23,9 +23,6 @@ const meta = {
 			</Popover>
 		);
 	},
-} satisfies Meta;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

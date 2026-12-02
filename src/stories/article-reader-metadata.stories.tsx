@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArticleReaderMetadata } from "#/components/article-reader/article-reader-metadata";
-
 import { sampleReader } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Reader/Metadata",
 	component: ArticleReaderMetadata,
 	args: { payload: sampleReader },
@@ -14,25 +13,22 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ArticleReaderMetadata>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Unread: Story = {};
-export const Read: Story = {
+export const Unread = meta.story();
+export const Read = meta.story({
 	args: {
 		payload: {
 			...sampleReader,
 			article: { ...sampleReader.article, isRead: true },
 		},
 	},
-};
-export const Unavailable: Story = {
+});
+export const Unavailable = meta.story({
 	args: {
 		payload: {
 			...sampleReader,
 			content: { status: "unavailable", reason: "No saved text" },
 		},
 	},
-};
+});

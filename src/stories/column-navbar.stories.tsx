@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ColumnNavbar } from "#/components/layout/column-navbar";
 import { Button } from "#/components/ui/button";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/Column navbar",
 	component: ColumnNavbar,
 	args: {
@@ -30,12 +30,9 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ColumnNavbar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Desktop: Story = {};
-export const Phone: Story = {
+export const Desktop = meta.story();
+export const Phone = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
+});

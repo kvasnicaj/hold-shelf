@@ -68,9 +68,10 @@ search or hash, such as `/app/tags?tag=design` or
 ## Adding stories
 
 Add a kebab-case `*.stories.tsx` file under `src/`; Storybook discovers it
-automatically. Use `Meta` and `StoryObj` from `@storybook/react-vite` with
-`satisfies Meta<typeof Component>`. Reuse the fixtures, callback helpers and actual
-app components. Follow [the design language](./design-language.md) and use the
+automatically. In CSF 4, import the project preview from `.storybook/preview`,
+call `preview.meta({ title, component, args })`, and export named stories
+with `meta.story()` or `meta.story({ args, play })`. Only pass args that
+the component accepts. Reuse fixtures, callback helpers and actual app components. Follow [the design language](./design-language.md) and use the
 shared CSS tokens for example layouts.
 
 Prefer props and callbacks for individual components. Route-aware pages can use
@@ -78,6 +79,11 @@ the sample environment above. Add any new server-function dependency to the
 preview's explicit mock aliases and provide a matching sample implementation.
 
 ## Configuration and checks
+
+Storybook 11 uses server-side React docgen for Controls and the Docs props
+table. The workspace pins TypeScript 7.1.0-beta so Storybook can read component
+types and the app can use the same compiler. Replace the prerelease pin in all
+workspace packages once TypeScript 7.1 is stable and checks pass.
 
 `.storybook/main.ts` selects React with Vite, Docs, Themes, Accessibility and the
 Vitest addon, and serves `public/`

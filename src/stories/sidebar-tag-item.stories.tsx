@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { SidebarTagItem } from "#/components/layout/sidebar-tag-item";
 import { sampleTags } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/Sidebar tag",
 	component: SidebarTagItem,
 	args: {
@@ -19,18 +19,15 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof SidebarTagItem>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const Active: Story = { args: { isActive: true } };
-export const LongName: Story = {
+export const Default = meta.story();
+export const Active = meta.story({ args: { isActive: true } });
+export const LongName = meta.story({
 	args: {
 		tag: {
 			...sampleTags[0],
 			name: "Notes on reading and designing thoughtful software",
 		},
 	},
-};
+});

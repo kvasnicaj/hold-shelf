@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ArchiveMobileRow } from "#/components/archive/archive-mobile-row";
 import { sampleArticle, sampleArticles } from "#/stories/fixtures";
 import { archiveActions } from "#/stories/helpers";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Library/Mobile row",
 	component: ArchiveMobileRow,
 	args: {
@@ -21,13 +21,10 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ArchiveMobileRow>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Unread: Story = {};
-export const Selected: Story = {
+export const Unread = meta.story();
+export const Selected = meta.story({
 	args: { isSelected: true, selectionMode: true },
-};
-export const Read: Story = { args: { article: sampleArticles[1] } };
+});
+export const Read = meta.story({ args: { article: sampleArticles[1] } });

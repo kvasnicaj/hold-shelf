@@ -1,12 +1,12 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { Button } from "#/components/ui/button";
 import { MobileSidebarSheet } from "#/components/ui/mobile-sidebar-sheet";
 import { SidebarProvider } from "#/components/ui/sidebar";
 import { StorySidebarContent } from "#/stories/story-sidebar-content";
 import { useStoryState } from "#/stories/use-story-state";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Mobile Sidebar Sheet",
 	component: MobileSidebarSheet,
 	args: {
@@ -32,10 +32,7 @@ const meta = {
 			</SidebarProvider>
 		);
 	},
-} satisfies Meta<typeof MobileSidebarSheet>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Left: Story = {};
-export const Right: Story = { args: { side: "right" } };
+export const Left = meta.story();
+export const Right = meta.story({ args: { side: "right" } });

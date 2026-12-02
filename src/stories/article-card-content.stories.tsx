@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ArticleCardContent } from "#/components/articles/article-card-content";
 import { sampleArticle, sampleArticles } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Articles/Card content",
 	component: ArticleCardContent,
 	args: {
@@ -18,14 +18,11 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ArticleCardContent>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Unread: Story = {};
-export const Read: Story = { args: { article: sampleArticles[1] } };
-export const NoMetadata: Story = {
+export const Unread = meta.story();
+export const Read = meta.story({ args: { article: sampleArticles[1] } });
+export const NoMetadata = meta.story({
 	args: {
 		article: {
 			...sampleArticle,
@@ -35,8 +32,8 @@ export const NoMetadata: Story = {
 			tags: [],
 		},
 	},
-};
-export const LongTitle: Story = {
+});
+export const LongTitle = meta.story({
 	args: {
 		article: {
 			...sampleArticle,
@@ -44,4 +41,4 @@ export const LongTitle: Story = {
 				"An unusually long article title about the many small decisions that make a library easier to browse and a reading habit easier to keep over time",
 		},
 	},
-};
+});

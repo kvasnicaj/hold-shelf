@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArticleList } from "#/components/articles/article-list";
 import { sampleArticle, sampleArticles } from "#/stories/fixtures";
 import { articleActions } from "#/stories/helpers";
 import { useStoryState } from "#/stories/use-story-state";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Articles/List",
 	component: ArticleList,
 	args: {
@@ -34,16 +34,13 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ArticleList>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Populated: Story = {};
-export const Selected: Story = {
+export const Populated = meta.story();
+export const Selected = meta.story({
 	args: { selected: new Set([sampleArticle.id]) },
-};
-export const Empty: Story = { args: { articles: [] } };
-export const Phone: Story = {
+});
+export const Empty = meta.story({ args: { articles: [] } });
+export const Phone = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
+});

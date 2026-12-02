@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { BulkActionsPanel } from "#/components/articles/bulk-actions-panel";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Articles/Bulk actions",
 	component: BulkActionsPanel,
 	args: {
@@ -16,13 +16,10 @@ const meta = {
 		layout: "fullscreen",
 		docs: { story: { inline: false, height: "300px" } },
 	},
-} satisfies Meta<typeof BulkActionsPanel>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Multiple: Story = {};
-export const Single: Story = { args: { count: 1 } };
-export const Phone: Story = {
+export const Multiple = meta.story();
+export const Single = meta.story({ args: { count: 1 } });
+export const Phone = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
+});

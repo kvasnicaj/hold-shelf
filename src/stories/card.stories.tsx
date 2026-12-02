@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -9,8 +8,9 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Card",
 	component: Card,
 	render: (args) => (
@@ -42,9 +42,6 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof Card>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

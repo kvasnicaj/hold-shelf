@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { TagsListView } from "#/components/tags/tags-list-view";
 import { sampleTags } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Tags/List",
 	component: TagsListView,
 	args: {
@@ -20,14 +20,11 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof TagsListView>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Populated: Story = {};
-export const Selected: Story = { args: { activeTagId: "design" } };
-export const Empty: Story = { args: { filteredTags: [] } };
-export const NoMatches: Story = {
+export const Populated = meta.story();
+export const Selected = meta.story({ args: { activeTagId: "design" } });
+export const Empty = meta.story({ args: { filteredTags: [] } });
+export const NoMatches = meta.story({
 	args: { filteredTags: [], filter: "missing" },
-};
+});

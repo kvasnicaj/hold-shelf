@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ReaderBody } from "#/components/article-reader/reader-body";
-
 import { sampleReader, sampleSettings } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Reader/Body",
 	component: ReaderBody,
 	args: { data: sampleReader, settings: sampleSettings },
@@ -14,16 +13,13 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ReaderBody>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Serif: Story = {};
-export const Sans: Story = {
+export const Serif = meta.story();
+export const Sans = meta.story({
 	args: { settings: { ...sampleSettings, font: "sans", fontSize: 21 } },
-};
-export const Unavailable: Story = {
+});
+export const Unavailable = meta.story({
 	args: {
 		data: {
 			...sampleReader,
@@ -33,4 +29,4 @@ export const Unavailable: Story = {
 			},
 		},
 	},
-};
+});

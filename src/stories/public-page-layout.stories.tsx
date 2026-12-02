@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PublicPageHeading } from "#/components/public/public-page-heading";
 import { PublicPageLayout } from "#/components/public/public-page-layout";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Public/Layout",
 	component: PublicPageLayout,
 	args: {
@@ -17,11 +17,8 @@ const meta = {
 		layout: "fullscreen",
 		docs: { story: { inline: false, height: "600px" } },
 	},
-} satisfies Meta<typeof PublicPageLayout>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Prose: Story = {};
-export const Wide: Story = { args: { width: "wide" } };
-export const Centered: Story = { args: { centered: true } };
+export const Prose = meta.story();
+export const Wide = meta.story({ args: { width: "wide" } });
+export const Centered = meta.story({ args: { centered: true } });

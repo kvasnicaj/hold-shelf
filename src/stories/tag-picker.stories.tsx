@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { TagPicker } from "#/components/tags/tag-picker";
 import { sampleArticle, sampleTags } from "#/stories/fixtures";
 import { articleActions } from "#/stories/helpers";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Tags/Picker",
 	component: TagPicker,
 	args: {
@@ -15,12 +15,9 @@ const meta = {
 		onRemoveTag: fn(async () => {}),
 		onCreateTag: articleActions.onCreateTag,
 	},
-} satisfies Meta<typeof TagPicker>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
 	play: async ({ canvas, canvasElement, args }) => {
 		await userEvent.click(canvas.getByRole("button", { name: "Manage tags" }));
 		const picker = within(
@@ -44,9 +41,11 @@ export const Default: Story = {
 			sampleArticle.id,
 		]);
 	},
-};
-export const Empty: Story = { args: { availableTags: [], selectedTagIds: [] } };
-export const ExistingTagsOnly: Story = {
+});
+export const Empty = meta.story({
+	args: { availableTags: [], selectedTagIds: [] },
+});
+export const ExistingTagsOnly = meta.story({
 	args: { onCreateTag: undefined },
 	play: async ({ canvas, canvasElement }) => {
 		await userEvent.click(canvas.getByRole("button", { name: "Manage tags" }));
@@ -64,8 +63,8 @@ export const ExistingTagsOnly: Story = {
 			picker.queryByRole("button", { name: /Create/ }),
 		).not.toBeInTheDocument();
 	},
-};
-export const ErrorOnUpdate: Story = {
+});
+export const ErrorOnUpdate = meta.story({
 	args: {
 		onAddTag: fn(async () => {
 			throw new Error("Could not update the tag.");
@@ -86,8 +85,8 @@ export const ErrorOnUpdate: Story = {
 		await expect(engineering).not.toBeChecked();
 		await expect(engineering).toBeEnabled();
 	},
-};
-export const CreateAndAssign: Story = {
+});
+export const CreateAndAssign = meta.story({
 	play: async ({ canvas, canvasElement, args }) => {
 		await userEvent.click(canvas.getByRole("button", { name: "Manage tags" }));
 		const picker = within(
@@ -110,4 +109,4 @@ export const CreateAndAssign: Story = {
 			sampleArticle.id,
 		]);
 	},
-};
+});

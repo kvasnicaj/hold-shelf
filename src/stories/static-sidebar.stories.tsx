@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SidebarProvider } from "#/components/ui/sidebar";
 import { StaticSidebar } from "#/components/ui/static-sidebar";
 import { StorySidebarContent } from "#/stories/story-sidebar-content";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Static Sidebar",
 	component: StaticSidebar,
 	args: { children: <StorySidebarContent /> },
@@ -16,9 +16,6 @@ const meta = {
 			</SidebarProvider>
 		),
 	],
-} satisfies Meta<typeof StaticSidebar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

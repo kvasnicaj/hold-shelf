@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ShelfItem } from "#/components/home/shelf-item";
 import { sampleArticle, sampleArticles } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Home/Shelf item",
 	component: ShelfItem,
 	args: {
@@ -18,16 +18,13 @@ const meta = {
 			</ul>
 		),
 	],
-} satisfies Meta<typeof ShelfItem>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Unread: Story = {};
-export const Read: Story = {
+export const Unread = meta.story();
+export const Read = meta.story({
 	args: { article: sampleArticles[1], note: "Saved last month" },
-};
-export const LongTitle: Story = {
+});
+export const LongTitle = meta.story({
 	args: {
 		article: {
 			...sampleArticle,
@@ -35,4 +32,4 @@ export const LongTitle: Story = {
 				"A longer piece about how to build and maintain a thoughtful personal library for a lifetime of learning",
 		},
 	},
-};
+});

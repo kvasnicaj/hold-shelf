@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import {
 	Select,
@@ -10,8 +9,9 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Select",
 	component: Select,
 	args: { defaultValue: "newest", onValueChange: fn() },
@@ -34,11 +34,8 @@ const meta = {
 			</SelectContent>
 		</Select>
 	),
-} satisfies Meta<typeof Select>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const Placeholder: Story = { args: { defaultValue: undefined } };
-export const Disabled: Story = { args: { disabled: true } };
+export const Default = meta.story();
+export const Placeholder = meta.story({ args: { defaultValue: undefined } });
+export const Disabled = meta.story({ args: { disabled: true } });

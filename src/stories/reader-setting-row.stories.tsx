@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ReaderSettingRow } from "#/components/article-reader/reader-setting-row";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Reader/Setting row",
 	component: ReaderSettingRow,
 	args: {
@@ -15,9 +15,6 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ReaderSettingRow>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();
