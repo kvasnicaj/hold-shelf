@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ApiDocsCodeBlock } from "#/components/api-docs/api-docs-code-block";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Documentation/Code block",
 	component: ApiDocsCodeBlock,
 	args: {
@@ -19,9 +19,6 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ApiDocsCodeBlock>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

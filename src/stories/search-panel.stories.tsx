@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { SearchPanel } from "#/components/search/search-panel";
 import { searchForReading } from "#/stories/helpers";
 import { getArticles } from "../../.storybook/mocks/api";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Search/Panel",
 	component: SearchPanel,
 	args: { onDone: fn(), onClose: fn() },
@@ -16,13 +16,10 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof SearchPanel>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const ReadyToSearch: Story = {};
-export const Results: Story = {
+export const ReadyToSearch = meta.story();
+export const Results = meta.story({
 	play: async (context) => {
 		await searchForReading(context);
 		await expect(
@@ -36,8 +33,8 @@ export const Results: Story = {
 			}),
 		).toBeEnabled();
 	},
-};
-export const EmptyResults: Story = {
+});
+export const EmptyResults = meta.story({
 	parameters: { mockScenario: "empty" },
 	play: async (context) => {
 		await searchForReading(context);
@@ -45,8 +42,8 @@ export const EmptyResults: Story = {
 			await context.canvas.findByText("No saved articles match “reading”."),
 		).toBeVisible();
 	},
-};
-export const LoadingResults: Story = {
+});
+export const LoadingResults = meta.story({
 	parameters: { mockScenario: "loading" },
 	play: async (context) => {
 		await searchForReading(context);
@@ -57,8 +54,8 @@ export const LoadingResults: Story = {
 			context.canvas.queryByText(/No saved articles match/),
 		).not.toBeInTheDocument();
 	},
-};
-export const FailedRequest: Story = {
+});
+export const FailedRequest = meta.story({
 	parameters: { mockScenario: "error" },
 	play: async (context) => {
 		await searchForReading(context);
@@ -73,4 +70,4 @@ export const FailedRequest: Story = {
 			expect(getArticles.mock.calls.length).toBeGreaterThan(requests),
 		);
 	},
-};
+});

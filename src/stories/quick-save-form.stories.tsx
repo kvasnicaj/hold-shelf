@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { QuickSaveForm } from "#/components/quick-save/quick-save-form";
 import { sampleTags } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Save/Form",
 	component: QuickSaveForm,
 	args: { tags: sampleTags, onSubmit: fn(async () => {}) },
@@ -14,12 +14,9 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof QuickSaveForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Empty: Story = {
+export const Empty = meta.story({
 	play: async ({ canvas, args }) => {
 		await userEvent.click(canvas.getByRole("button", { name: "Save" }));
 		await expect(canvas.getByLabelText("Link")).toHaveAttribute(
@@ -29,8 +26,8 @@ export const Empty: Story = {
 		await expect(canvas.getByText("Paste a link to save it.")).toBeVisible();
 		await expect(args.onSubmit).not.toHaveBeenCalled();
 	},
-};
-export const ValidLink: Story = {
+});
+export const ValidLink = meta.story({
 	args: { initialUrl: "https://example.com/new-article" },
 	play: async ({ canvas, canvasElement, args }) => {
 		await userEvent.click(canvas.getByRole("button", { name: "Choose tags" }));
@@ -51,8 +48,8 @@ export const ValidLink: Story = {
 			"save",
 		);
 	},
-};
-export const InvalidLink: Story = {
+});
+export const InvalidLink = meta.story({
 	args: { initialUrl: "this is not a link" },
 	play: async ({ canvas, args }) => {
 		await userEvent.click(canvas.getByRole("button", { name: "Save" }));
@@ -63,8 +60,8 @@ export const InvalidLink: Story = {
 		).toBeVisible();
 		await expect(args.onSubmit).not.toHaveBeenCalled();
 	},
-};
-export const KeyboardSaveAndRead: Story = {
+});
+export const KeyboardSaveAndRead = meta.story({
 	play: async ({ canvas, args }) => {
 		await userEvent.type(
 			canvas.getByLabelText("Link"),
@@ -77,13 +74,13 @@ export const KeyboardSaveAndRead: Story = {
 			"read",
 		);
 	},
-};
-export const NoTags: Story = { args: { tags: [] } };
-export const PhoneSheet: Story = {
+});
+export const NoTags = meta.story({ args: { tags: [] } });
+export const PhoneSheet = meta.story({
 	args: { variant: "sheet" },
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
-export const FailureOnSave: Story = {
+});
+export const FailureOnSave = meta.story({
 	args: {
 		initialUrl: "https://example.com/new-article",
 		onSubmit: fn(async () => {
@@ -100,4 +97,4 @@ export const FailureOnSave: Story = {
 		);
 		await expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled();
 	},
-};
+});

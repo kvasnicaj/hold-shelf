@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SidebarUserMenu } from "#/components/layout/sidebar-user-menu";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/Sidebar account menu",
 	component: SidebarUserMenu,
 	tags: ["!autodocs"],
@@ -12,10 +12,9 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof SidebarUserMenu>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const SignedIn: Story = {};
-export const SignedOut: Story = { parameters: { mockScenario: "signed-out" } };
+export const SignedIn = meta.story();
+export const SignedOut = meta.story({
+	parameters: { mockScenario: "signed-out" },
+});

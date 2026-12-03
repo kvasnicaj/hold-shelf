@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CookieConsent } from "#/components/privacy/cookie-consent";
 import { CookiePreferencesButton } from "#/components/privacy/cookie-preferences-button";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Public/Cookie consent",
 	component: CookieConsent,
 	parameters: { layout: "padded" },
@@ -16,9 +16,6 @@ const meta = {
 			<CookiePreferencesButton />
 		</>
 	),
-} satisfies Meta<typeof CookieConsent>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

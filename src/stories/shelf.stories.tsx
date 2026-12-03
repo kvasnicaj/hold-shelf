@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { Shelf } from "#/components/home/shelf";
 import { ShelfItem } from "#/components/home/shelf-item";
 import { sampleArticle } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Home/Shelf",
 	component: Shelf,
 	args: {
@@ -22,10 +22,7 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof Shelf>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Populated: Story = {};
-export const Empty: Story = { args: { isEmpty: true } };
+export const Populated = meta.story();
+export const Empty = meta.story({ args: { isEmpty: true } });

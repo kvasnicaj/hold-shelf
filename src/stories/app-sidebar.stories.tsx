@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AppSidebar } from "#/components/layout/app-sidebar";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/App sidebar",
 	component: AppSidebar,
 	parameters: { routePath: "/app/articles" },
@@ -13,13 +13,12 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof AppSidebar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Unread: Story = {};
-export const ActiveTag: Story = {
+export const Unread = meta.story();
+export const ActiveTag = meta.story({
 	parameters: { routePath: "/app/tags?tag=design" },
-};
-export const EmptyLibrary: Story = { parameters: { mockScenario: "empty" } };
+});
+export const EmptyLibrary = meta.story({
+	parameters: { mockScenario: "empty" },
+});

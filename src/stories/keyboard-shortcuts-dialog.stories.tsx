@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { KeyboardShortcutsDialog } from "#/components/shortcuts/keyboard-shortcuts-dialog";
 import { Button } from "#/components/ui/button";
 import { useStoryState } from "#/stories/use-story-state";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Shortcuts/Dialog",
 	component: KeyboardShortcutsDialog,
 	args: { open: true, onOpenChange: fn() },
@@ -26,12 +26,9 @@ const meta = {
 			</>
 		);
 	},
-} satisfies Meta<typeof KeyboardShortcutsDialog>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Open: Story = {};
-export const Phone: Story = {
+export const Open = meta.story();
+export const Phone = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
+});

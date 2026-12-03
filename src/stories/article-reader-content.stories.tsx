@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArticleReaderContent } from "#/components/article-reader/article-reader-content";
-
 import { sampleMarkdown } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Reader/Content",
 	component: ArticleReaderContent,
 	args: { markdown: sampleMarkdown },
@@ -14,13 +13,10 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ArticleReaderContent>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const RichText: Story = {};
-export const LongContent: Story = {
+export const RichText = meta.story();
+export const LongContent = meta.story({
 	args: { markdown: sampleMarkdown.repeat(4) },
-};
-export const Empty: Story = { args: { markdown: "" } };
+});
+export const Empty = meta.story({ args: { markdown: "" } });

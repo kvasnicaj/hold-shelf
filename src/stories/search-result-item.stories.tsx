@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { SearchResultItem } from "#/components/search/search-result-item";
 import { sampleArticle } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Search/Result item",
 	component: SearchResultItem,
 	args: {
@@ -20,15 +20,12 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof SearchResultItem>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const LongTitle: Story = {
+export const Default = meta.story();
+export const LongTitle = meta.story({
 	args: {
 		title:
 			"A long reading list for those days when there is enough time to follow your curiosity wherever it leads",
 	},
-};
+});

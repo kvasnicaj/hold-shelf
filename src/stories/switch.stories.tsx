@@ -1,16 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { Switch } from "#/components/ui/switch";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Switch",
 	component: Switch,
 	args: { "aria-label": "Remember reading position", onCheckedChange: fn() },
-} satisfies Meta<typeof Switch>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Off: Story = {};
-export const On: Story = { args: { defaultChecked: true } };
-export const Disabled: Story = { args: { disabled: true } };
+export const Off = meta.story();
+export const On = meta.story({ args: { defaultChecked: true } });
+export const Disabled = meta.story({ args: { disabled: true } });

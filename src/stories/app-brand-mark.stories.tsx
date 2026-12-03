@@ -1,16 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AppBrandMark } from "#/components/layout/app-brand-mark";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/Mobile brand mark",
 	component: AppBrandMark,
 	parameters: { layout: "fullscreen", routePath: "/app/articles" },
 	tags: ["!autodocs"],
-} satisfies Meta<typeof AppBrandMark>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Phone: Story = {
+export const Phone = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
+});
