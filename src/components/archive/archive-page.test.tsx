@@ -162,7 +162,7 @@ const articleFixtures = [
 describe("ArchivePage", () => {
 	beforeEach(() => {
 		routeState.loaderData = {
-			articles: { items: articleFixtures, total: 25 },
+			articles: { items: articleFixtures, total: 85 },
 			tags: [{ id: "t1", name: "Design", color: null, articleCount: 1 }],
 		};
 		routeState.search = { page: 2, tag: "t1" };
@@ -184,32 +184,29 @@ describe("ArchivePage", () => {
 		});
 	});
 
-	it("updates search, tag, read status, and sort filters through navigation", async () => {
+	it("changes view, removes a tag and sorts without retaining the old page", async () => {
 		const user = userEvent.setup();
 		renderWithProviders(<ArchivePage />);
-
-		await user.type(screen.getByLabelText("Search library"), "design");
-		expect(screen.getByRole("searchbox")).toHaveValue("design");
-		await waitFor(() => expect(navigateMock).toHaveBeenCalledTimes(1));
-		expect(
-			navigateMock.mock.calls[0][0].search({ tag: "t1", page: 2 }),
-		).toMatchObject({ q: "design", tag: "t1", page: undefined });
-
-		await user.click(
-			screen.getByRole("button", { name: "Tag filters: Design" }),
-		);
-		await user.click(screen.getByRole("button", { name: "Clear tags" }));
-
-		await user.click(
-			screen.getByRole("radio", { name: "Show unread articles" }),
-		);
-
+		await user.click(screen.getByRole("button", { name: "Remove Design" }));
+		expect(navigateMock.mock.calls[0][0].search({})).toMatchObject({
+			tags: [],
+			page: undefined,
+		});
+		await user.click(screen.getByRole("button", { name: "Unread" }));
+		expect(navigateMock.mock.calls[1][0].search({})).toMatchObject({
+			filter: "unread",
+			tag: "t1",
+			page: undefined,
+		});
 		await user.click(
 			screen.getByRole("combobox", { name: "Sort library articles" }),
 		);
 		await user.click(screen.getByRole("option", { name: "Title A-Z" }));
 
-		expect(navigateMock.mock.calls.length).toBeGreaterThanOrEqual(4);
+		expect(navigateMock.mock.calls[2][0].search({})).toMatchObject({
+			sort: "title",
+			page: undefined,
+		});
 	});
 
 	it("reveals bulk actions and runs archive mutations", async () => {

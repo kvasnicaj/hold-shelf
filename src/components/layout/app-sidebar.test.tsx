@@ -123,11 +123,11 @@ describe("AppSidebar", () => {
 		const favoritesLink = await screen.findByRole("link", {
 			name: /favorites/i,
 		});
-		expect(favoritesLink).toHaveAttribute("href", "/app/favorites");
+		expect(favoritesLink).toHaveAttribute("href", "/app/archive");
 		expect(favoritesLink.className).toContain("bg-sidebar-accent");
 	});
 
-	it("renders searchable tag navigation with rename and delete controls", async () => {
+	it("renders popular tag navigation with rename and delete controls", async () => {
 		const user = userEvent.setup();
 		getTagsMock.mockResolvedValue([
 			{ id: "t1", name: "Design", color: null, articleCount: 2 },
@@ -141,12 +141,10 @@ describe("AppSidebar", () => {
 		).toHaveAttribute("href", "/app/tags");
 		expect(screen.getByRole("link", { name: /research/i })).toBeInTheDocument();
 
-		await user.type(screen.getByLabelText("Filter tags"), "res");
-		expect(
-			screen.queryByRole("link", { name: /design/i }),
-		).not.toBeInTheDocument();
-		expect(screen.getByRole("link", { name: /research/i })).toBeInTheDocument();
-
+		expect(screen.getByRole("link", { name: /View all tags/ })).toHaveAttribute(
+			"href",
+			"/app/tags",
+		);
 		await user.click(screen.getByRole("button", { name: /rename research/i }));
 		const input = screen.getByLabelText("Tag name");
 		await user.clear(input);

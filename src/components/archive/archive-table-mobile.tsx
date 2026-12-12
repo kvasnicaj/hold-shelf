@@ -42,7 +42,7 @@ export function ArchiveTableMobile({
 			{groups.map((group) => (
 				<section key={group.key} aria-label={group.label || undefined}>
 					{groupedByMonth && (
-						<div className="border-b px-4 pt-4 pb-1.5">
+						<div className="border-b px-4 pt-2 pb-1.5">
 							<MonthGroupLabel label={group.label} count={group.items.length} />
 						</div>
 					)}

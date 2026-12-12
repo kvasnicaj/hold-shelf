@@ -1,3 +1,4 @@
+import type { QueueArticles } from "./types";
 export const LANDING_PAGE_TITLE =
 	"Hold Shelf | Save articles you'll actually read";
 
@@ -13,12 +14,10 @@ export const CHROME_EXTENSION_URL =
 	"https://chromewebstore.google.com/detail/hold-shelf/pbadpcgedkohkechgiciabdafiddhjkj";
 
 export function getHomeSummary(stats: { unread: number; total: number }) {
-	if (stats.total === 0) return "Your shelf is empty for now.";
-	if (stats.unread === 0) {
-		return "You're all caught up. The shelf is here when you want it.";
-	}
-	if (stats.unread === 1) return "One article is waiting for you.";
-	return `${stats.unread} articles are waiting for you.`;
+	if (!stats.total) return undefined;
+	return stats.unread === 1
+		? "1 unread article"
+		: `${stats.unread} unread articles`;
 }
 
 export const LANDING_FEATURES = [
@@ -65,3 +64,35 @@ export const LANDING_PREVIEW = {
 		},
 	],
 } as const;
+
+export function getHomeQueue(
+	{ newestUnread, oldestUnread, recentlySaved }: QueueArticles,
+	leadId?: string,
+) {
+	const recent = recentlySaved.filter((article) => article.id !== leadId);
+	if (recentlySaved.length <= 5) {
+		return {
+			upNext: [],
+			recent: [
+				...recent.filter((a) => !a.isRead),
+				...recent.filter((a) => a.isRead),
+			],
+			small: true,
+		};
+	}
+	const upNext = newestUnread
+		.filter((article) => article.id !== leadId)
+		.slice(0, 5);
+	// Reserve the last slot for one older save when the backlog exceeds the preview.
+	const older = oldestUnread.find(
+		(article) =>
+			article.id !== leadId && !upNext.some((item) => item.id === article.id),
+	);
+	if (older && upNext.length === 5) upNext[4] = older;
+	const queued = new Set(upNext.map((article) => article.id));
+	return {
+		upNext,
+		recent: recent.filter((article) => !queued.has(article.id)).slice(0, 5),
+		small: false,
+	};
+}

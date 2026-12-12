@@ -1,3 +1,4 @@
+import { useRouterState } from "@tanstack/react-router";
 import { SearchPanel } from "#/components/search/search-panel";
 import {
 	Dialog,
@@ -12,6 +13,7 @@ type SearchDialogProps = {
 };
 
 export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
+	const { pathname, search } = useRouterState().location;
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			{/* Phones pin the panel to the top so it stays above the keyboard. */}
@@ -24,6 +26,8 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
 					Search titles, descriptions, sites and saved article text.
 				</DialogDescription>
 				<SearchPanel
+					initialTag={pathname === "/app/tags" ? search.tag : undefined}
+					initialView={pathname === "/app/archive" ? search.filter : undefined}
 					onDone={() => onOpenChange(false)}
 					onClose={() => onOpenChange(false)}
 				/>

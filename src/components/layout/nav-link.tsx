@@ -4,6 +4,7 @@ import { cn } from "#/lib/utils";
 
 type NavLinkProps = {
 	href: string;
+	filter?: import("#/components/archive/types").LibraryView;
 	icon: PhosphorIcon;
 	label: string;
 	isActive: boolean;
@@ -14,6 +15,7 @@ type NavLinkProps = {
 
 export function NavLink({
 	href,
+	filter,
 	icon: Icon,
 	label,
 	isActive,
@@ -23,6 +25,8 @@ export function NavLink({
 	return (
 		<Link
 			to={href}
+			search={filter && filter !== "all" ? { filter } : {}}
+			activeProps={{ "aria-current": isActive ? "page" : undefined }}
 			aria-current={isActive ? "page" : undefined}
 			aria-keyshortcuts={shortcutKey ? `g ${shortcutKey}` : undefined}
 			title={

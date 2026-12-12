@@ -61,8 +61,8 @@ High-level CLI flow:
 |- /api/v1/dashboard          -> Library and reading statistics
 |- /app                       -> AppLayout (auth-gated)
    |- /app/home               -> HomePage
-   |- /app/articles           -> ArticlesPage
-   |- /app/favorites          -> FavoritesPage
+   |- /app/articles           -> Library (Unread)
+   |- /app/favorites          -> Library (Favorites)
    |- /app/tags               -> TagsPage
    |- /app/archive            -> ArchivePage
    |- /app/settings           -> SettingsPage
@@ -120,15 +120,15 @@ AppLayout
 |  |  |- AppSidebar -> BrandLogo (horizontal)
 |  |  |  |- SaveLinkAction (opens Quick save)
 |  |  |  |- Search button (opens the search dialog)
-|  |  |  |- NavLink (Home, Unread, Favorites, Library, with G shortcuts)
-|  |  |  |- SidebarTagsSection (only the tag list scrolls)
+|  |  |  |- NavLink (Home and five Library views with counts)
+|  |  |  |- SidebarTagsSection (six popular tags and View all tags)
 |  |  |  |- SidebarUserMenu -> UserAvatar
 |  |
 |  |- main content (sheet inset into the paper ground on desktop)
 |  |  |- TopBar (phones only)
 |  |  |  |- ColumnNavbar
 |  |  |  |  |- AppBrandMark -> BrandLogo (horizontal)
-|  |  |  |  |- search button and AppToolbar (account menu) -> UserAvatar
+|  |  |  |  |- AppToolbar (account menu) -> UserAvatar
 |  |  |
 |  |  |- Outlet
 |  |
@@ -137,7 +137,7 @@ AppLayout
 |  |  |- article content
 |  |
 |  |- MobileNavigation
-|  |  |- Home, Unread, Save (SaveLinkAction), Favorites, Library
+|  |  |- Home, Library, Save (SaveLinkAction), Search, Tags
 ```
 
 Responsibilities:
@@ -145,8 +145,8 @@ Responsibilities:
 - blocks unauthenticated access with `isSignedIn()`
 - provides shared desktop/mobile navigation
 - shows no top bar on desktop, so every page heading starts in the same place;
-  phones keep a top bar with the brand mark, search and account
-- opens one search dialog from the sidebar, the mobile top bar, or the / key
+  phones show the brand and account outside Library, which uses its own sticky heading
+- opens one search dialog from the sidebar, the mobile bottom bar, or the / key
 - handles keyboard shortcuts in `ShortcutsProvider`: S saves a link, / searches,
   ? lists shortcuts, and G followed by H, U, F or L opens Home, Unread,
   Favorites or Library. Shortcuts ignore text fields and open dialogs
@@ -154,7 +154,7 @@ Responsibilities:
   the mobile bottom bar; both open the shared Quick save panel
 - renders an opaque Raised mobile bottom bar with four destinations around Save,
   a strong top divider and a short teal line under the active icon
-- leaves Tags out of the mobile bottom bar; Library's tag row links to tag management
+- links directly to searchable tag management on both layouts
 - renders column-owned navbars through `ColumnNavbar`, which accepts left,
   center, and right item arrays and shows every item. It never hides items in an
   unlabeled overflow; an owner that runs out of room on phones hides the
@@ -435,112 +435,21 @@ Loader dependencies:
 - `getTags()`
 - `getContinueReading()` via the shared `continueReadingOptions()` query
 
-Component tree:
+Home shows the library unread count and one Continue reading article. The
+lead can count toward unread and is excluded from all lists. With one to five
+saves, Your articles orders unread before read. Larger collections get Up next
+and Recently saved, each capped at five unique entries with links to Library.
+When available, one unread item older than 30 days takes the final Up next
+slot among newer suggestions. Empty lists are omitted. EmptyLibraryCta opens
+Quick save for the first article.
+Continue reading uses the same progress range as the In progress view and
+refreshes when the reader saves progress.
 
-```text
-HomePage
-|- desktop page header with summary and HomeStatsSection
-|- ContinueReadingSection
-|  |- phone: one tappable lead article with source and percentage
-|  |- desktop: lead article with progress and actions, then in-progress rows
-|- EmptyLibraryCta (when the library is empty)
-|- RecentArticlesSection (otherwise)
-|  |- phone: Latest unread with the total, In progress, Oldest unread
-|  |- desktop: Oldest unread, Recently saved with TagPicker, Favorites
-```
+### Legacy collection links
 
-The loader awaits all four requests in parallel. Continue reading uses the
-same query cache in the loader and component, with a 30-second freshness window,
-so it renders with the shelves instead of appearing after them. Stale progress
-is refreshed before a returning Home page renders; reader and article mutations
-continue to invalidate the query.
-
-Purpose:
-
-- mobile Home puts the four newest active unread articles directly below the
-  resume row. Its oldest shelf skips articles already displayed above
-- desktop Home keeps the activity summary and three browsable shelves
-- dashboard article links use the shared `useOpenArticle` handler, which opens
-  the reader without changing read state
-- recently saved articles reuse `TagPicker` and the shared article mutation hook
-  for tag creation, assignment, and removal
-
-### Unread articles
-
-Route: `/app/articles`
-
-Loader dependencies:
-
-- `getArticles({ isRead: false, search, sort, limit, offset })`
-- `getTags()`
-
-Component tree:
-
-```text
-ArticlesPage
-|- page title and article count
-|- search and sort controls
-|- BulkActionsPanel? (floating, when rows are selected)
-|- empty state
-|- ArticleList (comfortable rows divided by hairlines)
-|  |- ArticleCard* (ArticleCardMobile* on phones)
-|     |- Checkbox (revealed on hover or while selecting)
-|     |- ReadStateSpine
-|     |- article link / favicon / metadata
-|     |- tag badges
-|     |- TagPicker
-|     |- mark read/unread button
-|     |- delete button
-|- pagination
-```
-
-Core functionality:
-
-- save a new URL with `createArticle()`
-- article creation stores URL metadata only, not the full article body
-- fetch unread articles with search/sort/pagination (10 articles per page;
-  loader offsets, client queries and page counts share the same page size)
-- mark one or many articles read/unread with `updateArticle()`
-- delete one or many articles with `deleteArticles()`
-- assign/remove tags with `addTagToArticles()` and
-  `removeTagFromArticles()`
-- create tags inline from `TagPicker`
-
-### Favorites
-
-Route: `/app/favorites`
-
-Loader dependencies:
-
-- `getArticles({ isFavorite: true, search, sort, limit, offset })`
-- `getTags()`
-
-Component tree:
-
-```text
-FavoritesPage
-|- page title and article count
-|- search and sort controls
-|- BulkActionsPanel? (floating, when rows are selected)
-|- empty state
-|- ArticleList (comfortable rows divided by hairlines)
-|  |- ArticleCard* (ArticleCardMobile* on phones)
-|     |- Checkbox (revealed on hover or while selecting)
-|     |- ReadStateSpine
-|     |- article link / favicon / metadata
-|     |- tag badges
-|     |- TagPicker
-|     |- favorite toggle button
-|     |- mark read/unread button
-|     |- delete button
-|- pagination
-```
-
-Core functionality:
-
-- fetch favorite articles with search/sort/pagination
-- remove or add one article to favorites with `updateArticle()`
-- supports the same tag, delete, and read/unread controls as the unread page
+`/app/articles` and `/app/favorites` redirect into Library. The redirects retain
+the reader hash, query and sort, and map the first item of the requested old
+page into its new 40-article page. Keyboard shortcuts still accept G U and G F.
 
 ### Tags
 
@@ -556,8 +465,7 @@ Component tree:
 ```text
 TagsPage
 |- PageHeading "Tags" with CreateTagDialog (labeled Create tag)
-|- desktop: hint to choose a tag in the sidebar
-|- phone list mode
+|- desktop and phone list mode
 |  |- PageSearchField (filter tags)
 |  |- TagsListView (one hairline-divided list)
 |     |- TagItem*: tag name and count open the tag;
@@ -596,12 +504,10 @@ Component tree:
 ArchivePage
 |- page title and article count
 |- BulkActionsPanel? (floating toolbar when rows are selected)
-|- ArchiveFilters (wraps by its own width, `@container/filters`)
-|  |- read status filter
-|  |- page search
-|  |- ArchiveTagsCombobox (desktop)
-|  |- sort filter
-|  |- ArchiveTagChips (mobile: scrolling chips, Manage tags fixed at the end)
+|- LibraryToolbar (sticky on phones)
+|  |- LibraryViews, ArticleSortSelect and density toggle
+|  |- LibraryFilters (bottom sheet on phones, side sheet on desktop)
+|  |- removable active filters
 |- ArchiveTable (desktop, inside `@container/library`)
 |  |- TanStack Table, one tbody per month when sorted by date
 |  |  |- selection column (revealed on hover, focus, touch or while selecting)
@@ -624,9 +530,9 @@ Purpose:
 
 Core functionality:
 
-- global library search from the top toolbar routes users here
-- filters by tag, read state, sort order, and page
-- supports the same article mutations as the unread page
+- Search opens here with its selected scope
+- filters by reading state, favorites, any selected tag, untagged, site, duration and date
+- supports bulk read changes, tagging, bookmarking and moving to Trash
 - keeps tag-picker portal interactions inside the picker so assigning one or
   several tags never opens the article reader
 - uses a compact catalog table instead of cards for dense browsing; date sorts
@@ -641,8 +547,15 @@ Core functionality:
   toggle rows and the floating bulk bar acts on them
 - selection belongs to the rows on screen: changing search, sort, filters, tags
   or page clears it (`useScopedState`), so bulk actions never reach hidden rows
-- mobile filters tags with a scrolling row of chips; Manage tags stays fixed
-  outside the scrolling strip
+- desktop pages contain 40 articles. Phones append batches near the end and
+  provide Load more and retry actions. Reader hash changes preserve scroll.
+- Filter previews use the list query with a one-item limit. Dates use UTC.
+  Reading time rounds cached word counts at 220 words per minute. Duration
+  filters skip unknown lengths. In progress includes positions from 1 to 9799
+  even if the user marks articles read on open.
+- Account-specific local storage holds density, named filter sets and the last
+  five submitted searches. The mobile Library tab remembers the last view
+  on this browser. The URL carries applied filters and desktop page number.
 
 ### Settings
 
@@ -712,10 +625,10 @@ with a Paste from clipboard button.
 
 ### Layout
 
-- `AppSidebar`: Save a link, desktop navigation, unread counter, dynamic tag links
+- `AppSidebar`: Save a link, desktop navigation, view counts and popular tags
 - `MobileNavigation`: mobile bottom bar with the Save action
 - `SaveLinkAction`: makes any trigger element open Quick save
-- `useUnreadCount`: unread total for the desktop sidebar
+- `getLibraryOverview`: authenticated counts, source names and saved months
 - `ColumnNavbar`: shared column header chrome for left, center, and right controls
 - `PageHeading`: Title 1 page heading with count, description and actions
 - `ActionsMenu`: labeled vertical menu of secondary actions, optionally with Tags…
@@ -756,10 +669,9 @@ with a Paste from clipboard button.
 - Library desktop actions use a stable `ArchiveActionsCell` with current callbacks
   supplied through `ArchiveActionsContext`, preserving the editor across table and
   query refreshes.
-- Collection search fields keep an immediate local draft and wait for a 250ms typing
-  pause before updating the URL and loading results. Older completed searches do
-  not overwrite newer typing; external URL changes still restore the search field.
-  Local tag-list filtering remains immediate.
+- SearchPanel debounces previews for 250 ms. Submitting opens Library with
+  the query and scope. Searching from a tag starts with a removable tag filter.
+  Filtering the tag directory itself stays local.
 
 ### Shared tags
 
@@ -771,7 +683,7 @@ with a Paste from clipboard button.
 
 - `Shelf`: titled shelf with an ink shelf line and a link to the full page
 - `ShelfItem`: serif article title with site and an optional note or actions
-- `HomeStatsSection`: one-line reading counts
+- `getHomeQueue` builds the single list or two distinct previews
 
 ## Core server functionality
 
@@ -947,8 +859,8 @@ Responsibilities:
 
 - aggregate counts for total, read, unread, saved in the rolling previous seven
   days, and read in the rolling previous seven days
-- fetch recently saved, favorite, and oldest unread article slices for the home screen
-- include assigned tags for recently saved articles so the dashboard can manage them
+- fetch recent saves plus newest and older unread candidates for Home
+- include assigned tags for all queue articles so the dashboard can manage them
 - include article read state in home link payloads so shared open behavior stays
   consistent across app surfaces
 
@@ -1089,7 +1001,7 @@ as well as metadata, with owner and status filters applied. This uses SQLite tex
 matching, not a relevance-ranked full-text index. When a search is given, each
 listed article also carries `matchExcerpt`: about 240 characters of saved text
 around the first body match (null otherwise). The public API does not expose it. Global search lives in a dialog
-opened from the sidebar, the mobile top bar or the / key. Mobile account navigation directly exposes
+opened from the sidebar, the mobile bottom bar or the / key. Mobile account navigation directly exposes
 Settings and Trash; desktop/mobile menus share `AccountMenuItems`.
 
 Collection loaders and components share React Query options. Mutation settlement

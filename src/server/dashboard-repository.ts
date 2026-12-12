@@ -1,10 +1,14 @@
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { getDb } from "#/db/index";
-import { articles } from "#/db/schema";
+import { articleContentCache, articles } from "#/db/schema";
 import { createArticlesRepository } from "#/server/articles-repository";
-import { getArticlesForUser } from "#/server/articles-service";
+
 import type { DashboardRepository } from "#/server/dashboard-runtime";
-import { activeArticle } from "#/server/db-helpers";
+import {
+	activeArticle,
+	partiallyRead,
+	savedOverMonthAgo,
+} from "#/server/db-helpers";
 
 export function createDashboardRepository(): DashboardRepository {
 	const db = getDb();
@@ -33,52 +37,87 @@ export function createDashboardRepository(): DashboardRepository {
 						hostname: articles.hostname,
 						url: articles.url,
 						faviconUrl: articles.faviconUrl,
-						createdAt: articles.createdAt,
+						wordCount: articleContentCache.wordCount,
+						isFavorite: articles.isFavorite,
 						isRead: articles.isRead,
 					})
-					.from(articles);
+					.from(articles)
+					.leftJoin(
+						articleContentCache,
+						eq(articleContentCache.articleId, articles.id),
+					);
 			const ownedActive = and(eq(articles.userId, userId), activeArticle());
 			const unread = and(ownedActive, eq(articles.isRead, false));
-			const [
-				recentlySavedResult,
-				latestUnread,
-				oldestUnread,
-				recentlyFavorite,
-			] = await Promise.all([
-				getArticlesForUser({
-					repo: articleRepository,
-					userId,
-					data: { sort: "newest", limit: 5 },
-				}),
+			// Allow room for the lead, five suggestions and five distinct recent saves.
+			const [recent, newest, oldest] = await Promise.all([
+				shelfArticles()
+					.where(ownedActive)
+					.orderBy(desc(articles.createdAt), asc(articles.id))
+					.limit(11),
 				shelfArticles()
 					.where(unread)
-					.orderBy(desc(articles.createdAt), desc(articles.id))
-					.limit(4),
+					.orderBy(desc(articles.createdAt), asc(articles.id))
+					.limit(6),
 				shelfArticles()
-					.where(unread)
+					.where(and(unread, savedOverMonthAgo()))
 					.orderBy(asc(articles.createdAt), asc(articles.id))
-					.limit(5),
-				shelfArticles()
-					.where(and(ownedActive, eq(articles.isFavorite, true)))
-					.orderBy(desc(articles.updatedAt))
-					.limit(5),
+					.limit(2),
 			]);
-
+			const ids = new Set(
+				[...recent, ...newest, ...oldest].map((item) => item.id),
+			);
+			const tags = await articleRepository.listArticleTags([...ids]);
+			const withTags = (items: typeof recent) =>
+				items.map((item) => ({
+					...item,
+					tags: tags
+						.filter((tag) => tag.articleId === item.id)
+						.map(({ id, name, color }) => ({ id, name, color })),
+				}));
 			return {
-				recentlySaved: recentlySavedResult.items.map((article) => ({
-					id: article.id,
-					title: article.title,
-					hostname: article.hostname,
-					url: article.url,
-					faviconUrl: article.faviconUrl,
-					createdAt: article.createdAt,
-					isRead: article.isRead,
-					tags: article.tags,
-				})),
-				recentlyFavorite,
-				latestUnread,
-				oldestUnread,
+				recentlySaved: withTags(recent),
+				newestUnread: withTags(newest),
+				oldestUnread: withTags(oldest),
 			};
 		},
+	};
+}
+
+export async function libraryOverview(userId: string) {
+	const db = getDb();
+	const where = and(eq(articles.userId, userId), activeArticle());
+	const [[counts], sources, months] = await Promise.all([
+		db
+			.select({
+				all: sql<number>`count(*)`,
+				unread: sql<number>`count(*) filter(where ${articles.isRead}=0)`,
+				favorites: sql<number>`count(*) filter(where ${articles.isFavorite}=1)`,
+				reading: sql<number>`count(*) filter(where ${partiallyRead()})`,
+			})
+			.from(articles)
+			.where(where),
+		db
+			.select({ name: articles.hostname, count: sql<number>`count(*)` })
+			.from(articles)
+			.where(where)
+			.groupBy(articles.hostname)
+			.orderBy(sql`count(*) desc`, articles.hostname),
+		db
+			.selectDistinct({
+				month: sql<
+					string | null
+				>`strftime('%Y-%m',${articles.createdAt},'unixepoch')`,
+			})
+			.from(articles)
+			.where(where)
+			.orderBy(sql`1 desc`),
+	]);
+	return {
+		...counts,
+		months: months.flatMap(({ month }) => (month ? [month] : [])),
+		read: counts.all - counts.unread,
+		sources: sources.flatMap(({ name, count }) =>
+			name ? [{ name, count }] : [],
+		),
 	};
 }

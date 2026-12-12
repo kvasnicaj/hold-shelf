@@ -8,9 +8,9 @@ const meta = {
 	title: "Home/Shelf",
 	component: Shelf,
 	args: {
-		title: "Oldest unread",
+		title: "Up next",
 		href: "/app/articles",
-		linkLabel: "Unread",
+		linkLabel: "View unread",
 		isEmpty: false,
 		emptyMessage: "No unread articles right now.",
 		children: <ShelfItem article={sampleArticle} onOpenArticle={fn()} />,

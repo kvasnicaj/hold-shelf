@@ -20,6 +20,8 @@ export type ArticleWithTags = {
 	createdAt: Date | null;
 	tags: Tag[];
 	/** Saved text around a search match, when the search matched the body. */
+	progress?: number | null;
+	wordCount?: number | null;
 	matchExcerpt?: string | null;
 };
 

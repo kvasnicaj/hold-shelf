@@ -1,4 +1,3 @@
-import { Tag } from "@phosphor-icons/react";
 import { ArticleCollectionPage } from "#/components/articles/article-collection-page";
 import { PageHeading } from "#/components/layout/page-heading";
 import { PageSearchField } from "#/components/layout/page-search-field";
@@ -69,7 +68,7 @@ export function TagsPage() {
 			tagList={tagList}
 			title={selectedTagTitle}
 			headingActions={selectedTagActions}
-			searchPlaceholder="Search tagged articles..."
+			searchPlaceholder=""
 			emptyStateMessage="No articles with this tag."
 			emptyStateHint="Add this tag to an article to see it here."
 			q={q}
@@ -96,31 +95,20 @@ export function TagsPage() {
 				title="Tags"
 				actions={<CreateTagDialog onCreate={handleCreateTag} />}
 			/>
-			{isMobile ? (
-				<>
-					<PageSearchField
-						value={filter}
-						placeholder="Search tags..."
-						ariaLabel="Search tags"
-						onSearch={setFilter}
-					/>
-					<TagsListView
-						filteredTags={filteredTags}
-						filter={filter}
-						activeTagId={selectedTagId}
-						onSelectTag={navigateToTag}
-						onRename={handleRename}
-						onDelete={handleDeleteTag}
-					/>
-				</>
-			) : (
-				<div className="flex flex-col items-center justify-center py-20 text-center">
-					<Tag className="mb-3 size-10 text-faint-foreground" />
-					<p className="text-muted-foreground">
-						Choose a tag in the sidebar to see its articles.
-					</p>
-				</div>
-			)}
+			<PageSearchField
+				value={filter}
+				placeholder="Search tags..."
+				ariaLabel="Search tags"
+				onSearch={setFilter}
+			/>
+			<TagsListView
+				filteredTags={filteredTags}
+				filter={filter}
+				activeTagId={selectedTagId}
+				onSelectTag={navigateToTag}
+				onRename={handleRename}
+				onDelete={handleDeleteTag}
+			/>
 		</div>
 	);
 	const showsTag = isMobile ? Boolean(selectedTagId) : Boolean(activeTag);

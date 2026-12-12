@@ -14,7 +14,10 @@ import { DropdownMenuItem } from "#/components/ui/dropdown-menu";
 import { cn } from "#/lib/utils";
 
 type ArticleRowMenuProps = {
-	article: ArticleWithTags;
+	article: Pick<
+		ArticleWithTags,
+		"id" | "title" | "url" | "isRead" | "isFavorite" | "tags"
+	>;
 	triggerSize?: VariantProps<typeof buttonVariants>["size"];
 	triggerClassName?: string;
 	/** Adds Select / Deselect, which starts or leaves selection mode. */

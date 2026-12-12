@@ -146,6 +146,9 @@ export const getContinueReading = createServerFn({ method: "GET" }).handler(
 				hostname: articles.hostname,
 				faviconUrl: articles.faviconUrl,
 				isRead: articles.isRead,
+				wordCount: sql<
+					number | null
+				>`(select word_count from article_content_cache where article_id=${articles.id})`,
 				progress: readingProgress.progress,
 			})
 			.from(readingProgress)

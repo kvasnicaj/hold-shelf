@@ -1,21 +1,22 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ArticlesPage } from "#/components/articles/articles-page";
-import {
-	loadArticleCollectionRoute,
-	UNREAD_PAGE_SIZE,
-	validateArticleCollectionSearch,
-} from "#/components/articles/helpers";
-
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { pageSize } from "#/components/archive/library-options";
+import { validateArticleCollectionSearch } from "#/components/articles/helpers";
 export const Route = createFileRoute("/app/articles")({
-	validateSearch: (search) =>
-		validateArticleCollectionSearch(search, UNREAD_PAGE_SIZE),
+	validateSearch: (s) => validateArticleCollectionSearch(s, 10),
 	loaderDeps: ({ search }) => search,
-	loader: ({ deps, context }) =>
-		loadArticleCollectionRoute({
-			queryClient: context.queryClient,
-			filters: { isRead: false },
-			search: deps,
-			pageSize: UNREAD_PAGE_SIZE,
-		}),
-	component: ArticlesPage,
+	loader: ({
+		deps: search,
+		location,
+	}): import("#/components/articles/types").ArticleCollectionLoaderData => {
+		throw redirect({
+			to: "/app/archive",
+			search: {
+				...search,
+				filter: "unread",
+				page: Math.floor((((search.page ?? 1) - 1) * 10) / pageSize) + 1,
+			},
+			hash: location.hash,
+			replace: true,
+		});
+	},
 });

@@ -118,23 +118,22 @@ The reader is its own mode: everything except the text steps back.
 - **No desktop top bar:** every page heading starts at the same place in the
   sheet.
 - **Sidebar:** logo, then Save a link as the only primary button and a Search
-  field-style button, then Home, Unread, Favorites and Library, then Tags, then
+  field-style button, then Home and the five Library views, then Tags, then
   the account. The active item is a sheet with a hairline ring and a filled
   teal icon. Counts use tabular numbers; the unread count is teal. Only the tag
   list scrolls. Search shares the filter fields’ 36 px height, strong input
   border and muted fill in both themes, distinct from the active navigation sheet.
-- **Mobile bottom bar:** Home, Unread, Save, Favorites, Library on an opaque Raised
+- **Mobile bottom bar:** Home, Library, Save, Search, Tags on an opaque Raised
   surface with a Line strong top border. The bar accounts for the bottom safe
   area, and the final row scrolls fully above it. Save is a filled button in the middle. The active tab
   has a teal icon and a short teal line under it, echoing the logo's shelf.
   Labels are always visible.
-- **Mobile top bar:** horizontal brand logo on the left, search and the account avatar
-  on the right. Pages put their own actions in their heading, never in the top
-  bar. On mobile, tags are reached from Library's Manage tags link.
+- **Mobile top bar** shows the logo and account. Library replaces this with
+  its sticky title, count, density switch, view selector, sort and Filters.
 - **Overflow:** no unlabeled icon strips. Secondary actions sit in
   `ActionsMenu`, a vertical menu with a label on every item; the primary action
   stays visible beside it.
-- **Search** is one dialog opened from the sidebar, the mobile top bar or `/`.
+- **Search** is one dialog opened from the sidebar, the mobile bottom bar or `/`.
   It has a close button and a "Show all matches in Library" action; keyboard
   hints show only with a fine pointer. While a query runs it says Searching…
   (previous results stay, dimmed), an empty result appears only after the query
@@ -180,39 +179,26 @@ The reader is its own mode: everything except the text steps back.
   below 28rem. Row actions (tags, more) appear on hover, focus or touch.
 - Bulk actions float at the bottom as an inverse toolbar instead of moving
   the header.
-- On mobile, rows show a two-line title, a meta line and one row menu, and
-  tags filter through a scrolling chip row; Manage tags stays fixed outside it.
-
-## Unread and Favorites
-
-- Comfortable density: one hairline-divided list, no per-article card frames.
-  Unread shows 10 articles per page; Favorites keeps 20.
-- Each row: hover checkbox, unread spine, favicon, a 15 px title (semibold
-  unread, regular read) that wraps to two lines, a two-line excerpt, then site,
-  time and tag labels.
-- Row actions (tags, bookmark, read, Move to Trash) appear on hover in lists at
-  least 48rem wide. Narrower lists show one row menu instead, so hidden actions
-  never squeeze the title. Phone rows keep only the menu, at 44 px.
-- Page header matches Library: serif title with the count beside it, search
-  and sort on one line.
+- Mobile compact rows prioritize the title, site, reading time and progress.
+  Comfortable rows add a serif title, more space, date, tags and a progress bar.
+  Keep the row menu at least 44 px square.
+- All, Unread, In progress, Favorites and Read share one layout. Use the
+  bookmark icon for Favorites on narrow screens. Filters open in a bottom
+  sheet on phones and a side sheet on desktop. Show the result count before
+  applying and keep active filters removable.
+- Date groups remain visible across batches. Desktop uses 40-item pagination.
+  Mobile appends results and keeps a manual Load more action.
 
 ## Home
 
-- On phones, Home opens with one tappable Continue reading row on the Sheet
-  surface. Its two-line title, source, percentage and chevron open the reader.
-  The row appears only when there is reading progress.
-- Latest unread shows the four newest active unread articles by save date.
-  The “All N” link opens Unread and carries the total. Each row has a short
-  unread spine, a serif title and one source line.
-- Other unfinished articles follow under In progress. Oldest unread then shows
-  older items that have yet to appear on the screen. Library and Favorites are
-  available in the bottom bar. An empty library offers guidance for the first save.
-- On desktop the serif greeting, summary and counts lead into Continue reading.
-  The lead article has a progress bar, Continue and Mark as read. Remaining
-  in-progress articles sit inside the card. Oldest unread, Recently saved
-  and Favorites follow, each with a 2 px shelf line and a link to its full page.
-- Reading progress loads with the route so the initial layout is stable at
-  both densities.
+- Use a centered single column up to 50rem wide on every screen. Place the
+  unread total beside Home. Show a compact Continue reading card with a
+  progress bar, percentage and estimated remaining time when available.
+- For up to five saves show one list, unread first. For larger libraries
+  show Up next and Recently saved with up to five rows each. Hide empty
+  sections and never repeat articles. Rows use a serif title, source,
+  reading time when known, unread indicator and a single actions menu.
+- An empty library offers a Save a link button and paste guidance.
 
 ## Reader
 

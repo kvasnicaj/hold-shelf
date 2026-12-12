@@ -11,8 +11,7 @@ export type AppNavItem = {
 
 export const unreadNavHref = "/app/articles";
 
-// Shared by the desktop sidebar and the mobile bottom bar. Tags live in the
-// sidebar on desktop and inside Library on mobile.
+// Keyboard destinations retain legacy URLs.
 export const primaryNavItems: AppNavItem[] = [
 	{ href: "/app/home", icon: House, label: "Home", shortcutKey: "h" },
 	{ href: unreadNavHref, icon: BookOpen, label: "Unread", shortcutKey: "u" },

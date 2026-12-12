@@ -1,5 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createDashboardRepository } from "#/server/dashboard-repository";
+import {
+	createDashboardRepository,
+	libraryOverview,
+} from "#/server/dashboard-repository";
 import {
 	handleGetDashboardStats,
 	handleGetRecentArticles,
@@ -20,4 +23,8 @@ export const getRecentArticles = createServerFn({ method: "GET" }).handler(
 			repo: createDashboardRepository(),
 			requireUserIdFn: requireUserId,
 		}),
+);
+
+export const getLibraryOverview = createServerFn({ method: "GET" }).handler(
+	async () => libraryOverview(await requireUserId()),
 );

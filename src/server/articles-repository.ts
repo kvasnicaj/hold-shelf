@@ -5,6 +5,7 @@ import {
 	articles,
 	articleTags,
 	articleTrash,
+	readingProgress,
 	tags,
 } from "#/db/schema";
 import { withQuotaErrors } from "#/server/account-quota";
@@ -15,13 +16,24 @@ import {
 	getCachedArticleContent,
 } from "#/server/articles-service";
 import { scheduleBackground } from "#/server/background";
-import { activeArticle, chunks } from "#/server/db-helpers";
+import {
+	activeArticle,
+	chunks,
+	partiallyRead,
+	readingDuration,
+	savedOverMonthAgo,
+} from "#/server/db-helpers";
 
 export function createArticlesRepository(): ArticlesRepository {
 	const db = getDb();
 
 	return {
 		listArticles: async ({
+			inProgress,
+			untagged,
+			duration,
+			source,
+			saved,
 			userId,
 			isRead,
 			isFavorite,
@@ -42,6 +54,20 @@ export function createArticlesRepository(): ArticlesRepository {
 				conditions.push(eq(articles.isFavorite, isFavorite));
 			}
 
+			if (inProgress) conditions.push(partiallyRead());
+			if (untagged)
+				conditions.push(
+					sql`not exists(select 1 from article_tags where article_id = ${articles.id})`,
+				);
+			if (source) conditions.push(eq(articles.hostname, source));
+			if (saved === "older") conditions.push(savedOverMonthAgo());
+			else if (saved) {
+				const start = saved.length === 4 ? `${saved}-01-01` : `${saved}-01`;
+				conditions.push(
+					sql`${articles.createdAt} >= unixepoch(${start}) and ${articles.createdAt} < unixepoch(${start},${saved.length === 4 ? "+1 year" : "+1 month"})`,
+				);
+			}
+			if (duration) conditions.push(readingDuration(duration));
 			const selectedTagIds = tagIds?.length ? tagIds : tagId ? [tagId] : [];
 
 			if (selectedTagIds.length > 0) {
@@ -73,6 +99,12 @@ export function createArticlesRepository(): ArticlesRepository {
 				db
 					.select({
 						...getTableColumns(articles),
+						wordCount: sql<
+							number | null
+						>`(select word_count from article_content_cache where article_id = ${articles.id})`,
+						progress: sql<
+							number | null
+						>`(select progress from ${readingProgress} where article_id = ${articles.id})`,
 						// About 240 characters of saved text around the first match,
 						// so a result found only in the body shows why it matched.
 						matchExcerpt: query

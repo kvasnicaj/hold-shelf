@@ -16,26 +16,32 @@ export function ContinueReadingSection({
 }: ContinueReadingSectionProps) {
 	const { handleFinishReading, isPending } = useArticleMutations();
 	const { handleOpenArticle } = useOpenArticle();
-	const [lead, ...others] = articles;
+	const [lead] = articles;
 	if (!lead) return null;
+	const remaining = lead.wordCount
+		? Math.max(
+				1,
+				Math.round((lead.wordCount * (1 - lead.progress / 10000)) / 220),
+			)
+		: null;
 	const leadPercent = Math.round(lead.progress / 100);
 
 	return (
 		<section
 			aria-label="Continue reading"
-			className="relative rounded-lg bg-card py-3 pr-11 pl-4 md:rounded-xl md:border md:bg-background md:p-6"
+			className="relative rounded-lg bg-card py-3 pr-11 pl-4 border md:bg-background md:px-5 md:py-4"
 		>
 			<p className="text-xs font-semibold text-muted-foreground">
 				Continue reading
 			</p>
-			<div className="mt-1 grid gap-4 md:mt-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-				<div className="min-w-0 md:space-y-2.5">
+			<div className="mt-1 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+				<div className="min-w-0">
 					<ArticleExternalLink
 						articleId={lead.id}
 						href={lead.url}
 						isRead={lead.isRead}
 						onOpenArticle={handleOpenArticle}
-						className="block font-serif text-lg leading-tight font-semibold text-foreground no-underline after:absolute after:inset-0 after:rounded-lg hover:underline focus-visible:after:outline-2 focus-visible:after:outline-ring md:text-[22px] md:text-balance md:after:hidden"
+						className="block font-serif text-lg leading-tight font-semibold text-foreground no-underline after:absolute after:inset-0 after:rounded-lg hover:underline focus-visible:after:outline-2 focus-visible:after:outline-ring md:text-xl md:after:hidden"
 					>
 						<span className="line-clamp-2 wrap-anywhere">
 							{lead.title ?? lead.url}
@@ -45,17 +51,12 @@ export function ContinueReadingSection({
 							className="absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted-foreground md:hidden"
 						/>
 					</ArticleExternalLink>
-					<div className="mt-1 flex min-w-0 items-center gap-1.5 text-meta text-muted-foreground md:block md:space-y-2.5">
+					<div className="mt-1 flex min-w-0 items-center gap-1.5 text-meta text-muted-foreground md:mt-2">
 						<ArticleSource article={lead} />
-						<span aria-hidden="true" className="md:hidden">
-							·
-						</span>
-						<ReadingProgressBar
-							percent={leadPercent}
-							className="hidden max-w-sm md:block"
-						/>
-						<span className="shrink-0 tabular-nums md:block">
+						<span aria-hidden="true">·</span>
+						<span className="shrink-0 tabular-nums">
 							{leadPercent}% read
+							{remaining ? ` · ${remaining} min left` : ""}
 						</span>
 					</div>
 				</div>
@@ -75,36 +76,7 @@ export function ContinueReadingSection({
 				</div>
 			</div>
 
-			{others.length > 0 && (
-				<ul className="mt-5 hidden divide-y border-t md:block">
-					{others.map((article) => (
-						<li key={article.id} className="flex items-center gap-3 py-2">
-							<ArticleExternalLink
-								articleId={article.id}
-								href={article.url}
-								isRead={article.isRead}
-								onOpenArticle={handleOpenArticle}
-								className="min-w-0 flex-1 truncate text-sm font-medium text-foreground no-underline hover:underline"
-							>
-								{article.title ?? article.url}
-							</ArticleExternalLink>
-							<span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-								{Math.round(article.progress / 100)}%
-							</span>
-							<Button
-								variant="ghost"
-								size="icon-xs"
-								disabled={isPending}
-								onClick={() => void handleFinishReading(article.id)}
-								aria-label={`Mark ${article.title ?? article.url} as read`}
-								title="Mark as read"
-							>
-								<Check className="size-3.5" />
-							</Button>
-						</li>
-					))}
-				</ul>
-			)}
+			<ReadingProgressBar percent={leadPercent} className="mt-3" />
 		</section>
 	);
 }

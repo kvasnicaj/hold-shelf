@@ -1,6 +1,7 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomePage } from "#/components/home/home-page";
+import { QuickSaveContext } from "#/components/quick-save/quick-save-context";
 import type { Tag } from "#/components/tags/types";
 import type { getDashboardStats, getRecentArticles } from "#/server/dashboard";
 import { getContinueReading } from "#/server/library";
@@ -32,9 +33,9 @@ const {
 				savedThisWeek: 4,
 			},
 			recent: {
-				latestUnread: [],
+				newestUnread: [],
 				recentlySaved: [],
-				recentlyFavorite: [],
+
 				oldestUnread: [],
 			},
 			tags: [],
@@ -94,7 +95,7 @@ describe("HomePage", () => {
 				savedThisWeek: 4,
 			},
 			recent: {
-				latestUnread: [],
+				newestUnread: [],
 				recentlySaved: [
 					{
 						id: "saved-1",
@@ -103,19 +104,9 @@ describe("HomePage", () => {
 						hostname: "example.com",
 						faviconUrl: null,
 						isRead: false,
-						createdAt: new Date("2026-07-01T12:00:00.000Z"),
+						isFavorite: false,
+						wordCount: 660,
 						tags: [{ id: "t1", name: "Design", color: null }],
-					},
-				],
-				recentlyFavorite: [
-					{
-						id: "favorite-1",
-						url: "https://example.com/favorite",
-						title: "Favorite article",
-						hostname: "example.com",
-						faviconUrl: null,
-						isRead: true,
-						createdAt: new Date("2026-07-02T12:00:00.000Z"),
 					},
 				],
 				oldestUnread: [
@@ -126,7 +117,8 @@ describe("HomePage", () => {
 						hostname: "example.com",
 						faviconUrl: null,
 						isRead: false,
-						createdAt: new Date("2026-04-05T12:00:00.000Z"),
+						isFavorite: false,
+						tags: [],
 					},
 				],
 			},
@@ -141,24 +133,32 @@ describe("HomePage", () => {
 		vi.useRealTimers();
 	});
 
-	it("renders the stats and recent sections from loader data", () => {
+	it("keeps a small library in one list with unread first and row actions", () => {
+		const { recent, stats } = routeState.loaderData;
+		const [saved] = recent.recentlySaved;
+		recent.recentlySaved.unshift({
+			...saved,
+			id: "read",
+			title: "Read article",
+			wordCount: null,
+			isRead: true,
+		});
+		stats.total = 2;
+		stats.unread = 1;
 		renderWithProviders(<HomePage />);
-
-		expect(screen.getByText("Make time for a good read")).toBeInTheDocument();
+		expect(screen.getByRole("heading", { name: "Home" })).toBeVisible();
+		expect(screen.getByText("1 unread article")).toBeVisible();
 		expect(
-			screen.getByText("3 articles are waiting for you."),
-		).toBeInTheDocument();
-		expect(screen.getByText("on the shelf").parentElement).toHaveTextContent(
-			"on the shelf5",
+			screen.getByRole("heading", { name: "Your articles" }),
+		).toBeVisible();
+		expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(
+			["Saved article", "Read article"],
 		);
-		expect(screen.getByText("Recently saved")).toBeInTheDocument();
-		expect(screen.getByText("Favorites")).toBeInTheDocument();
-		expect(screen.getByText("Oldest unread")).toBeInTheDocument();
-		expect(screen.getByText("Saved article")).toBeInTheDocument();
-		expect(screen.getByText("Favorite article")).toBeInTheDocument();
-		expect(screen.getByText("Unread article")).toBeInTheDocument();
-		expect(screen.getByText("Unread for 89 days")).toBeInTheDocument();
-		expect(screen.getByTitle("Manage tags")).toBeInTheDocument();
+		expect(screen.getByText("3 min read")).toBeVisible();
+		expect(
+			screen.getByRole("button", { name: "More actions for Saved article" }),
+		).toBeVisible();
+		expect(screen.queryByText("Recently saved")).not.toBeInTheDocument();
 	});
 
 	it("renders continue reading immediately without a second request after mounting", () => {
@@ -171,6 +171,7 @@ describe("HomePage", () => {
 				faviconUrl: null,
 				isRead: false,
 				progress: 3500,
+				wordCount: null,
 			},
 		];
 		vi.mocked(getContinueReading).mockClear();
@@ -195,23 +196,27 @@ describe("HomePage", () => {
 				savedThisWeek: 0,
 			},
 			recent: {
-				latestUnread: [],
+				newestUnread: [],
 				recentlySaved: [],
-				recentlyFavorite: [],
+
 				oldestUnread: [],
 			},
 			tags: [],
 		};
 
-		renderWithProviders(<HomePage />);
-
+		const open = vi.fn();
+		renderWithProviders(
+			<QuickSaveContext value={{ open }}>
+				<HomePage />
+			</QuickSaveContext>,
+		);
+		fireEvent.click(screen.getByRole("button", { name: "Save a link" }));
+		expect(open).toHaveBeenCalledOnce();
 		expect(screen.getByText("Your library is empty.")).toBeInTheDocument();
-		expect(
-			screen.getByText(/use save a link to save your first article/i),
-		).toBeInTheDocument();
+		expect(screen.getByText(/paste a link anywhere/i)).toBeInTheDocument();
 	});
 
-	it("keeps the oldest unread widget visible when there are no unread articles", () => {
+	it("hides Up next when there are no unread articles", () => {
 		routeState.loaderData = {
 			continueReading: [],
 			stats: {
@@ -221,7 +226,7 @@ describe("HomePage", () => {
 				savedThisWeek: 1,
 			},
 			recent: {
-				latestUnread: [],
+				newestUnread: [],
 				recentlySaved: [
 					{
 						id: "saved-1",
@@ -230,11 +235,11 @@ describe("HomePage", () => {
 						hostname: "example.com",
 						faviconUrl: null,
 						isRead: true,
-						createdAt: new Date("2026-07-02T12:00:00.000Z"),
+						isFavorite: false,
 						tags: [],
 					},
 				],
-				recentlyFavorite: [],
+
 				oldestUnread: [],
 			},
 			tags: [],
@@ -242,9 +247,6 @@ describe("HomePage", () => {
 
 		renderWithProviders(<HomePage />);
 
-		expect(screen.getByText("Oldest unread")).toBeInTheDocument();
-		expect(
-			screen.getByText("No unread articles right now."),
-		).toBeInTheDocument();
+		expect(screen.queryByText("Up next")).not.toBeInTheDocument();
 	});
 });

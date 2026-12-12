@@ -41,14 +41,24 @@ export function ArticlesHeader({
 			/>
 
 			<div className="flex gap-2 sm:justify-end">
-				<PageSearchField
-					debounceMs={250}
-					value={searchValue}
-					placeholder={searchPlaceholder}
-					ariaLabel={searchPlaceholder}
-					onSearch={onSearch}
-					className="min-w-0 flex-1 sm:w-64 sm:flex-none"
-				/>
+				{searchPlaceholder ? (
+					<PageSearchField
+						debounceMs={250}
+						value={searchValue}
+						placeholder={searchPlaceholder}
+						ariaLabel={searchPlaceholder}
+						onSearch={onSearch}
+						className="min-w-0 flex-1 sm:w-64 sm:flex-none"
+					/>
+				) : searchValue ? (
+					<button
+						type="button"
+						className="max-w-40 truncate rounded-md bg-muted px-2 text-sm"
+						onClick={() => onSearch("")}
+					>
+						{searchValue} ×
+					</button>
+				) : null}
 				<ArticleSortSelect
 					value={sort}
 					onChange={onSortChange}

@@ -27,7 +27,7 @@ export function ShelfItem({
 				className,
 			)}
 		>
-			<ReadStateSpine isRead={article.isRead} className="mt-1 h-4 md:hidden" />
+			<ReadStateSpine isRead={article.isRead} className="mt-1 h-4" />
 			<div className="min-w-0 flex-1 space-y-0.5 md:space-y-1.5">
 				<ArticleExternalLink
 					articleId={article.id}
@@ -35,7 +35,7 @@ export function ShelfItem({
 					isRead={article.isRead}
 					onOpenArticle={onOpenArticle}
 					className={cn(
-						"block font-serif text-lg leading-tight no-underline hover:underline md:text-base md:leading-snug md:text-pretty",
+						"block font-serif text-lg leading-tight no-underline hover:underline md:text-lg md:leading-snug md:text-pretty",
 						!actions && "after:absolute after:inset-0 md:after:hidden",
 						article.isRead
 							? "font-normal text-muted-foreground"
@@ -57,7 +57,7 @@ export function ShelfItem({
 				</div>
 			</div>
 			{actions && (
-				<div className="shrink-0 opacity-0 transition-opacity group-hover/item:opacity-100 group-focus-within/item:opacity-100">
+				<div className="shrink-0 self-center text-muted-foreground">
 					{actions}
 				</div>
 			)}

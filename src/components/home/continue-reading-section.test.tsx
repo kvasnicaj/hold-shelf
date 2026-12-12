@@ -49,10 +49,9 @@ it("completes a partially read article even when opening already marked it read"
 		continueReading: initialData,
 		stats: { total: 1, unread: 0, readThisWeek: 1, savedThisWeek: 1 },
 		recent: {
-			latestUnread: [],
+			newestUnread: [],
 			oldestUnread: [],
 			recentlySaved: [],
-			recentlyFavorite: [],
 		},
 		tags: [],
 	});

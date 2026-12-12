@@ -37,6 +37,10 @@ vi.mock("@tanstack/react-router", async () => {
 	};
 });
 
+const openSearch = vi.fn();
+vi.mock("#/components/search/use-search", () => ({
+	useSearch: () => ({ open: openSearch }),
+}));
 describe("MobileNavigation", () => {
 	it("renders four destinations around a one-tap save action", async () => {
 		const user = userEvent.setup();
@@ -52,14 +56,16 @@ describe("MobileNavigation", () => {
 			"href",
 			"/app/home",
 		);
-		const favoritesLink = screen.getByRole("link", { name: /favorites/i });
-		expect(favoritesLink).toHaveAttribute("href", "/app/favorites");
-		expect(favoritesLink).toHaveAttribute("aria-current", "page");
-		expect(screen.getByRole("link", { name: "Unread" })).toHaveAttribute(
+		const libraryLink = screen.getByRole("link", { name: /library/i });
+		expect(libraryLink).toHaveAttribute("href", "/app/archive");
+		expect(libraryLink).toHaveAttribute("aria-current", "page");
+		expect(screen.getByRole("link", { name: "Tags" })).toHaveAttribute(
 			"href",
-			"/app/articles",
+			"/app/tags",
 		);
-		expect(screen.getAllByRole("link")).toHaveLength(4);
+		expect(screen.getAllByRole("link")).toHaveLength(3);
+		await user.click(screen.getByRole("button", { name: "Search" }));
+		expect(openSearch).toHaveBeenCalledOnce();
 
 		await user.click(screen.getByRole("button", { name: "Save a link" }));
 		expect(openQuickSave).toHaveBeenCalledTimes(1);

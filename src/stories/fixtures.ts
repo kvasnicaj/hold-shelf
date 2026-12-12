@@ -149,9 +149,8 @@ export const sampleStats = {
 	savedThisWeek: 3,
 };
 export const sampleRecent = {
-	latestUnread: sampleArticles.filter(({ isRead }) => !isRead),
+	newestUnread: sampleArticles.filter(({ isRead }) => !isRead),
 	recentlySaved: sampleArticles,
-	recentlyFavorite: [sampleArticle],
 	oldestUnread: [sampleArticles[2], sampleArticle],
 };
 export const sampleShare: TagShare = {

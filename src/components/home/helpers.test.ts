@@ -1,19 +1,44 @@
-import { describe, expect, it } from "vitest";
-import { getHomeSummary } from "#/components/home/helpers";
+import { expect, it } from "vitest";
+import { sampleArticle } from "#/stories/fixtures";
+import { getHomeQueue, getHomeSummary } from "./helpers";
 
-describe("getHomeSummary", () => {
-	it("speaks to the reader's unread count", () => {
-		expect(getHomeSummary({ unread: 0, total: 0 })).toBe(
-			"Your shelf is empty for now.",
+it("labels the library unread total and leaves empty onboarding alone", () => {
+	expect(getHomeSummary({ unread: 0, total: 0 })).toBeUndefined();
+	expect(getHomeSummary({ unread: 0, total: 7 })).toBe("0 unread articles");
+	expect(getHomeSummary({ unread: 3, total: 7 })).toBe("3 unread articles");
+});
+it("reserves a place for an older unread save and never repeats the lead", () => {
+	const saves = Array.from({ length: 11 }, (_, id) => ({
+		...sampleArticle,
+		id: String(id),
+	}));
+	const { upNext, recent } = getHomeQueue(
+		{
+			recentlySaved: saves,
+			newestUnread: saves.slice(0, 6),
+			oldestUnread: [saves[10]],
+		},
+		"0",
+	);
+	expect(upNext.map((a) => a.id)).toEqual(["1", "2", "3", "4", "10"]);
+	expect(recent.map((a) => a.id)).toEqual(["5", "6", "7", "8", "9"]);
+});
+it("uses a single list through five saves and splits at six", () => {
+	const saves = Array.from({ length: 6 }, (_, id) => ({
+		...sampleArticle,
+		id: String(id),
+	}));
+	const queue = (n: number) =>
+		getHomeQueue(
+			{
+				recentlySaved: saves.slice(0, n),
+				newestUnread: saves.slice(0, 2),
+				oldestUnread: [],
+			},
+			"0",
 		);
-		expect(getHomeSummary({ unread: 0, total: 7 })).toBe(
-			"You're all caught up. The shelf is here when you want it.",
-		);
-		expect(getHomeSummary({ unread: 1, total: 7 })).toBe(
-			"One article is waiting for you.",
-		);
-		expect(getHomeSummary({ unread: 4, total: 7 })).toBe(
-			"4 articles are waiting for you.",
-		);
-	});
+	expect(queue(1).recent).toHaveLength(0);
+	expect(queue(5).recent).toHaveLength(4);
+	expect(queue(6).upNext.map((a) => a.id)).toEqual(["1"]);
+	expect(queue(6).recent.map((a) => a.id)).toEqual(["2", "3", "4", "5"]);
 });

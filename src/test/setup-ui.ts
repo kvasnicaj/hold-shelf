@@ -90,3 +90,15 @@ vi.mock("#/server/library", () => ({
 	exportLibraryPage: vi.fn().mockResolvedValue([]),
 	importLibraryBatch: vi.fn(),
 }));
+
+vi.mock("#/server/dashboard", () => ({
+	getLibraryOverview: vi.fn().mockResolvedValue({
+		all: 3,
+		unread: 2,
+		read: 1,
+		reading: 1,
+		favorites: 1,
+		sources: [],
+		months: [],
+	}),
+}));
