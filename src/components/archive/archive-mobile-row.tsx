@@ -7,6 +7,7 @@ import { TagLabel } from "#/components/tags/tag-label";
 import { Checkbox } from "#/components/ui/checkbox";
 import { formatDate } from "#/lib/formatters";
 import { cn } from "#/lib/utils";
+import { ReadingDetails } from "./reading-details";
 
 type ArchiveMobileRowProps = ArchiveActions & {
 	article: ArticleWithTags;
@@ -41,7 +42,7 @@ export function ArchiveMobileRow({
 	return (
 		<article
 			className={cn(
-				"grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5 border-b py-2.5 pr-1 pl-3",
+				"grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5 border-b py-2 group-data-[comfortable=true]/library:py-4 pr-1 pl-3",
 				isSelected && "bg-select",
 			)}
 			onClick={activate}
@@ -82,7 +83,7 @@ export function ArchiveMobileRow({
 						activate();
 					}}
 					className={cn(
-						"block min-w-0 text-[15px] leading-snug no-underline",
+						"block min-w-0 text-[15px] group-data-[comfortable=true]/library:font-serif group-data-[comfortable=true]/library:text-lg leading-snug no-underline",
 						article.isRead
 							? "font-normal text-muted-foreground"
 							: "font-semibold text-foreground",
@@ -98,10 +99,13 @@ export function ArchiveMobileRow({
 						{article.hostname ?? article.url}
 					</span>
 					{article.createdAt && (
-						<span className="tabular-nums">
+						<span className="tabular-nums group-data-[comfortable=false]/library:hidden">
 							· {formatDate(article.createdAt)}
 						</span>
 					)}
+					<ReadingDetails article={article} />
+				</div>
+				<div className="flex flex-wrap gap-1 empty:hidden group-data-[comfortable=false]/library:hidden">
 					{article.tags.map((tag) => (
 						<TagLabel key={tag.id} name={tag.name} />
 					))}
@@ -111,7 +115,7 @@ export function ArchiveMobileRow({
 			<ArticleRowMenu
 				article={article}
 				triggerSize="icon-touch"
-				triggerClassName="-mt-2 text-muted-foreground"
+				triggerClassName="size-12 -mt-2 text-muted-foreground"
 				selected={isSelected}
 				onSelect={(_id, selected) => onSelectedChange(selected)}
 				onToggleRead={onToggleRead}

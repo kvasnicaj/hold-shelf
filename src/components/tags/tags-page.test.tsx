@@ -228,14 +228,11 @@ describe("TagsPage", () => {
 		);
 	});
 
-	it("shows a desktop handoff state because tags live in the sidebar", () => {
+	it("lets desktop users find tags beyond the sidebar", () => {
 		renderWithProviders(<TagsPage />);
 
 		expect(screen.getByRole("heading", { name: "Tags" })).toBeInTheDocument();
-		expect(
-			screen.getByText("Choose a tag in the sidebar to see its articles."),
-		).toBeInTheDocument();
-		expect(screen.queryByLabelText("Search tags")).not.toBeInTheDocument();
+		expect(screen.getByLabelText("Search tags")).toBeVisible();
 	});
 
 	it("renders the selected tag article view and article actions", async () => {
@@ -257,8 +254,8 @@ describe("TagsPage", () => {
 		).toBeInTheDocument();
 		expect(screen.getByText("Design")).toBeInTheDocument();
 		expect(
-			screen.getByLabelText("Search tagged articles..."),
-		).toBeInTheDocument();
+			screen.queryByLabelText("Search tagged articles..."),
+		).not.toBeInTheDocument();
 		expect(
 			screen.getByRole("button", { name: /share design/i }),
 		).toBeInTheDocument();

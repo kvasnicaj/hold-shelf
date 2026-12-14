@@ -15,6 +15,7 @@ import { TagLabel } from "#/components/tags/tag-label";
 import { Checkbox } from "#/components/ui/checkbox";
 import { formatDate, formatMonthYear } from "#/lib/formatters";
 import { cn } from "#/lib/utils";
+import { ReadingDetails } from "./reading-details";
 
 export const archiveTableFeatures = tableFeatures({
 	columnVisibilityFeature,
@@ -123,7 +124,7 @@ export function createArchiveColumns({
 			cell: ({ row }) => {
 				const article = row.original;
 				return (
-					<div className="flex min-w-0 items-center gap-2">
+					<div className="flex min-w-0 items-center gap-2 group-data-[comfortable=true]/library:flex-wrap group-data-[comfortable=true]/library:gap-y-1 group-data-[comfortable=true]/library:py-2">
 						{article.faviconUrl && (
 							<img
 								src={article.faviconUrl}
@@ -140,7 +141,7 @@ export function createArchiveColumns({
 							isRead={article.isRead}
 							onOpenArticle={onOpenArticle}
 							className={cn(
-								"min-w-0 truncate text-sm no-underline hover:underline",
+								"min-w-0 truncate text-sm group-data-[comfortable=true]/library:flex-1 group-data-[comfortable=true]/library:font-serif group-data-[comfortable=true]/library:text-lg group-data-[comfortable=true]/library:whitespace-normal group-data-[comfortable=true]/library:line-clamp-2 no-underline hover:underline",
 								article.isRead
 									? "font-normal text-muted-foreground"
 									: "font-semibold text-foreground",
@@ -148,11 +149,14 @@ export function createArchiveColumns({
 						>
 							{article.title ?? article.url}
 						</ArticleExternalLink>
-						{article.hostname && (
-							<span className="min-w-10 shrink-[1000] truncate text-meta text-muted-foreground">
-								{article.hostname}
-							</span>
-						)}
+						<div className="flex min-w-0 shrink-[1000] items-center gap-1 overflow-hidden group-data-[comfortable=true]/library:w-full">
+							{article.hostname && (
+								<span className="min-w-10 shrink-[1000] truncate text-meta text-muted-foreground">
+									{article.hostname}
+								</span>
+							)}
+							<ReadingDetails article={article} />
+						</div>
 					</div>
 				);
 			},

@@ -1,9 +1,5 @@
 import { RecentArticlesSection } from "#/components/home/recent-articles-section";
-import {
-	sampleContinueReading,
-	sampleRecent,
-	sampleStats,
-} from "#/stories/fixtures";
+import { sampleContinueReading, sampleRecent } from "#/stories/fixtures";
 import { articleActions } from "#/stories/helpers";
 import preview from "../../.storybook/preview";
 
@@ -12,17 +8,12 @@ const meta = preview.meta({
 	component: RecentArticlesSection,
 	args: {
 		...sampleRecent,
-		unreadCount: sampleStats.unread,
-		inProgress: sampleContinueReading,
+		leadId: sampleContinueReading[0].id,
 		availableTags: articleActions.availableTags,
-		onAddTag: articleActions.onAddTag,
-		onRemoveTag: articleActions.onRemoveTag,
-		onCreateTag: articleActions.onCreateTag,
-		onOpenArticle: articleActions.onOpenArticle,
 	},
 	decorators: [
 		(Story) => (
-			<div className="w-[min(72rem,calc(100vw-2rem))]">
+			<div className="w-[min(50rem,calc(100vw-2rem))]">
 				<Story />
 			</div>
 		),
@@ -32,11 +23,9 @@ const meta = preview.meta({
 export const Populated = meta.story();
 export const Empty = meta.story({
 	args: {
-		latestUnread: [],
-		unreadCount: 0,
-		inProgress: [],
+		newestUnread: [],
+		leadId: undefined,
 		recentlySaved: [],
-		recentlyFavorite: [],
 		oldestUnread: [],
 	},
 });

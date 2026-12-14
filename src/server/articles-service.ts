@@ -24,6 +24,8 @@ type ArticleTagRow = ArticleTagRecord & {
 
 /** A listed article; searches add a passage of saved text around the match. */
 export type ArticleListRecord = ArticleRecord & {
+	progress?: number | null;
+	wordCount?: number | null;
 	matchExcerpt?: string | null;
 };
 
@@ -33,7 +35,14 @@ export type ArticleWithTagsRecord = ArticleListRecord & {
 
 export type ArticleSort = "newest" | "oldest" | "title";
 
-export type GetArticlesInput = {
+export type LibraryCriteria = {
+	inProgress?: boolean;
+	untagged?: boolean;
+	duration?: "short" | "medium" | "long";
+	source?: string;
+	saved?: string;
+};
+export type GetArticlesInput = LibraryCriteria & {
 	isRead?: boolean;
 	isFavorite?: boolean;
 	tagId?: string;
@@ -88,17 +97,19 @@ export type ArticleContentCacheUpsert = {
 };
 
 export type ArticlesRepository = {
-	listArticles: (args: {
-		userId: string;
-		isRead?: boolean;
-		isFavorite?: boolean;
-		tagId?: string;
-		tagIds?: string[];
-		search?: string;
-		sort: ArticleSort;
-		limit: number;
-		offset: number;
-	}) => Promise<{ rows: ArticleListRecord[]; total: number }>;
+	listArticles: (
+		args: LibraryCriteria & {
+			userId: string;
+			isRead?: boolean;
+			isFavorite?: boolean;
+			tagId?: string;
+			tagIds?: string[];
+			search?: string;
+			sort: ArticleSort;
+			limit: number;
+			offset: number;
+		},
+	) => Promise<{ rows: ArticleListRecord[]; total: number }>;
 	listArticleTags: (articleIds: string[]) => Promise<ArticleTagRow[]>;
 	getArticleById: (args: {
 		userId: string;
@@ -150,12 +161,8 @@ export async function getArticlesForUser({
 	const limit = data.limit ?? 20;
 	const offset = data.offset ?? 0;
 	const { rows, total } = await repo.listArticles({
+		...data,
 		userId,
-		isRead: data.isRead,
-		isFavorite: data.isFavorite,
-		tagId: data.tagId,
-		tagIds: data.tagIds,
-		search: data.search,
 		sort,
 		limit,
 		offset,

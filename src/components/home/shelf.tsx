@@ -8,6 +8,7 @@ type ShelfProps = {
 	title: string;
 	className?: string;
 	href?: string;
+	search?: import("#/components/archive/types").LibrarySearch;
 	linkLabel?: string;
 	isEmpty?: boolean;
 	emptyMessage?: string;
@@ -18,6 +19,7 @@ export function Shelf({
 	title,
 	className,
 	href,
+	search,
 	linkLabel,
 	isEmpty,
 	emptyMessage,
@@ -27,18 +29,18 @@ export function Shelf({
 
 	return (
 		<section aria-labelledby={headingId} className={cn("min-w-0", className)}>
-			{/* The 2px ink line is the shelf from the logo. */}
-			<div className="flex items-center justify-between gap-3 md:items-baseline md:border-b-2 md:border-foreground md:pb-2.5">
+			<div className="flex items-center justify-between gap-3 md:items-baseline border-b border-input md:pb-2">
 				<h2
 					id={headingId}
-					className="font-serif text-[22px] leading-7 font-semibold md:text-[17px] md:leading-normal"
+					className="font-serif text-[22px] leading-7 font-semibold md:text-xl md:leading-normal"
 				>
 					{title}
 				</h2>
 				{href && linkLabel && (
 					<Link
 						to={href}
-						className="inline-flex min-h-10 shrink-0 items-center gap-1 text-sm font-semibold whitespace-nowrap text-primary no-underline tabular-nums hover:underline md:min-h-0 md:text-xs"
+						search={search}
+						className="inline-flex min-h-10 shrink-0 items-center gap-1 text-sm font-semibold whitespace-nowrap text-primary no-underline tabular-nums hover:underline md:min-h-0"
 					>
 						{linkLabel}
 						<CaretRight aria-hidden="true" className="size-3.5 md:hidden" />

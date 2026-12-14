@@ -1,4 +1,3 @@
-import type { articles } from "#/db/schema";
 import type { ArticleWithTagsRecord } from "#/server/articles-service";
 
 export type DashboardStatsRow = {
@@ -9,28 +8,23 @@ export type DashboardStatsRow = {
 };
 
 export type DashboardRecentArticle = Pick<
-	typeof articles.$inferSelect,
-	"id" | "title" | "hostname" | "url" | "faviconUrl" | "createdAt" | "isRead"
->;
-
-export type DashboardRecentlySavedArticle = Pick<
 	ArticleWithTagsRecord,
 	| "id"
+	| "url"
 	| "title"
 	| "hostname"
-	| "url"
 	| "faviconUrl"
-	| "createdAt"
 	| "isRead"
+	| "isFavorite"
+	| "wordCount"
 	| "tags"
 >;
-
 export type DashboardRepository = {
 	getStats: (userId: string) => Promise<DashboardStatsRow | null>;
 	getRecentArticles: (userId: string) => Promise<{
-		recentlySaved: DashboardRecentlySavedArticle[];
-		recentlyFavorite: DashboardRecentArticle[];
-		latestUnread: DashboardRecentArticle[];
+		recentlySaved: DashboardRecentArticle[];
+
+		newestUnread: DashboardRecentArticle[];
 		oldestUnread: DashboardRecentArticle[];
 	}>;
 };

@@ -55,6 +55,7 @@ export function ReaderBody({ data, settings }: ReaderBodyProps) {
 		const element = scroll.current;
 		if (!element) return;
 		let pending: number | null = null;
+		let changed = false;
 		let finished = data.article.isRead;
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		// One queue owns every progress write for this reader, so a slow earlier
@@ -74,6 +75,7 @@ export function ReaderBody({ data, settings }: ReaderBodyProps) {
 		};
 		const flush = () => {
 			if (pending === null) return;
+			changed = true;
 			const value = pending;
 			pending = null;
 			client.setQueryData(["reading-progress", data.article.id], value);
@@ -111,6 +113,7 @@ export function ReaderBody({ data, settings }: ReaderBodyProps) {
 						queryKey: ["article-reader", data.article.id],
 					});
 					void client.invalidateQueries({ queryKey: ["continue-reading"] });
+
 					toast.success("Marked as read", { id: "read-at-end" });
 				},
 			);
@@ -136,6 +139,11 @@ export function ReaderBody({ data, settings }: ReaderBodyProps) {
 		return () => {
 			clearTimeout(timer);
 			flush();
+			// Refresh the library once after leaving the reader, even when several batches are visible.
+			if (changed)
+				void saves.current.then(() =>
+					client.invalidateQueries({ queryKey: ["articles"] }),
+				);
 			element.removeEventListener("scroll", onScroll);
 			window.removeEventListener("pagehide", flush);
 		};

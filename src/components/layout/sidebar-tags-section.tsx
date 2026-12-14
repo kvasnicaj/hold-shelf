@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { PageSearchField } from "#/components/layout/page-search-field";
+import { Link, useRouter } from "@tanstack/react-router";
+import { useMemo } from "react";
+
 import { SidebarTagItem } from "#/components/layout/sidebar-tag-item";
 import { CreateTagDialog } from "#/components/tags/create-tag-dialog";
 import type { Tag } from "#/components/tags/types";
@@ -18,7 +18,6 @@ export function SidebarTagsSection({
 	currentPath,
 	activeTagId,
 }: SidebarTagsSectionProps) {
-	const [filter, setFilter] = useState("");
 	const queryClient = useQueryClient();
 	const router = useRouter();
 	const sortedTags = useMemo(
@@ -32,12 +31,7 @@ export function SidebarTagsSection({
 			}),
 		[tags],
 	);
-	const filteredTags = filter
-		? sortedTags.filter((tag) =>
-				tag.name.toLowerCase().includes(filter.toLowerCase()),
-			)
-		: sortedTags;
-
+	const popularTags = sortedTags.slice(0, 6);
 	function invalidateTags() {
 		void queryClient.invalidateQueries({ queryKey: ["articles"] });
 		void queryClient.invalidateQueries({ queryKey: ["tags"] });
@@ -63,7 +57,7 @@ export function SidebarTagsSection({
 	}
 
 	return (
-		<section className="mt-6 flex min-h-0 flex-1 flex-col">
+		<section className="mt-6 flex min-h-28 flex-1 flex-col">
 			<div className="mr-3 mb-2 flex items-center justify-between gap-2 px-2">
 				<p className="text-xs font-semibold text-muted-foreground">Tags</p>
 				<CreateTagDialog
@@ -75,19 +69,12 @@ export function SidebarTagsSection({
 					collapseLabelOnMobile
 				/>
 			</div>
-			<PageSearchField
-				value={filter}
-				placeholder="Filter tags..."
-				ariaLabel="Filter tags"
-				onSearch={setFilter}
-				className="mr-3 mb-2"
-			/>
 			<nav
 				aria-label="Tags"
 				className="min-h-0 flex-1 space-y-0.5 overflow-y-auto pr-3 [scrollbar-gutter:stable]"
 			>
-				{filteredTags.length > 0 ? (
-					filteredTags.map((tag) => (
+				{popularTags.length > 0 ? (
+					popularTags.map((tag) => (
 						<SidebarTagItem
 							key={tag.id}
 							tag={tag}
@@ -98,9 +85,16 @@ export function SidebarTagsSection({
 					))
 				) : (
 					<p className="px-2 py-3 text-sm text-muted-foreground">
-						{filter ? "No tags match." : "No tags yet."}
+						No tags yet.
 					</p>
 				)}
+				<Link
+					to="/app/tags"
+					search={{}}
+					className="block p-2 text-sm text-primary"
+				>
+					View all tags →
+				</Link>
 			</nav>
 		</section>
 	);

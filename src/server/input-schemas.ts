@@ -14,6 +14,14 @@ const articleIdsSchema = z.array(idSchema).min(1).max(100);
 export const getArticlesInputSchema = articleListQuerySchema
 	.extend({
 		tagIds: z.array(idSchema).max(20).optional(),
+		inProgress: z.boolean().optional(),
+		untagged: z.boolean().optional(),
+		duration: z.enum(["short", "medium", "long"]).optional(),
+		source: z.string().trim().min(1).max(255).optional(),
+		saved: z
+			.string()
+			.regex(/^(older|[0-9]{4}(-(0[1-9]|1[0-2]))?)$/)
+			.optional(),
 	})
 	.default({});
 

@@ -1,6 +1,7 @@
 export type MockScenario =
 	| "default"
 	| "full-shelf"
+	| "large-library"
 	| "empty"
 	| "error"
 	| "loading"

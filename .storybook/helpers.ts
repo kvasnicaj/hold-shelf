@@ -6,6 +6,10 @@ import {
 	createRouter,
 } from "@tanstack/react-router";
 import { ArchivePage } from "#/components/archive/archive-page";
+import {
+	libraryInput,
+	validateLibrarySearch,
+} from "#/components/archive/library-options";
 import { ArticlesPage } from "#/components/articles/articles-page";
 import { FavoritesPage } from "#/components/favorites/favorites-page";
 import { HomePage } from "#/components/home/home-page";
@@ -77,8 +81,11 @@ export function createStoryRouter(path: string, scenario: MockScenario) {
 			path: "archive",
 			component: ArchivePage,
 			loaderDeps: ({ search }) => search,
-			loader: ({ deps }) => collection(deps),
-			validateSearch: (search) => search,
+			loader: ({ deps }) => ({
+				articles: listSampleArticles(libraryInput(deps)),
+				tags: getMockHomeData().tags,
+			}),
+			validateSearch: validateLibrarySearch,
 		}),
 		createRoute({
 			getParentRoute: () => app,

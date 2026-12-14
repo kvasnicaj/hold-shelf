@@ -1,4 +1,4 @@
-import type { Tag } from "#/components/tags/types";
+import type { DashboardRecentArticle } from "#/server/dashboard-runtime";
 
 export type RecentArticle = {
 	id: string;
@@ -10,10 +10,12 @@ export type RecentArticle = {
 	createdAt?: Date | null;
 };
 
-export type RecentlySavedArticle = RecentArticle & {
-	tags: Tag[];
+export type QueueArticles = {
+	newestUnread: DashboardRecentArticle[];
+	oldestUnread: DashboardRecentArticle[];
+	recentlySaved: DashboardRecentArticle[];
 };
-
 export type InProgressArticle = RecentArticle & {
 	progress: number;
+	wordCount?: number | null;
 };

@@ -1,14 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import {
 	articleListOptions,
 	tagListOptions,
 } from "#/components/articles/query-options";
-import type { ArticleSort } from "#/components/articles/types";
 import { useArticleMutations } from "#/components/articles/use-article-mutations";
 import { useOpenArticle } from "#/components/articles/use-open-article";
+import { useIsMobile } from "#/hooks/use-mobile";
 import { useScopedState } from "#/hooks/use-scoped-state";
+import { libraryInput, pageSize } from "./library-options";
+import type { LibrarySearch } from "./types";
 
 const NO_SELECTION: Record<string, boolean> = {};
 
@@ -16,13 +18,17 @@ const route = getRouteApi("/app/archive");
 
 export function useArchivePage() {
 	const initialData = route.useLoaderData();
-	const { q, filter, sort, tag, tags, page: searchPage } = route.useSearch();
+	const search = route.useSearch();
+	const { page: searchPage } = search;
+	const input = libraryInput(search);
+	const mobile = useIsMobile();
 	const page = searchPage ?? 1;
-	const selectedTagIds = tags?.length ? tags : tag ? [tag] : [];
+	const key = JSON.stringify(input);
+	const [extra, setExtra] = useScopedState(key, 0);
 	const navigate = useNavigate({ from: "/app/archive" });
 	// Selection belongs to the rows currently shown; filters and pages reset it.
 	const [rowSelection, setRowSelection] = useScopedState(
-		JSON.stringify([q, filter, sort, selectedTagIds, page]),
+		key + String(mobile),
 		NO_SELECTION,
 	);
 	const { handleOpenArticle } = useOpenArticle();
@@ -38,18 +44,8 @@ export function useArchivePage() {
 		onSelectionClear: () => setRowSelection({}),
 	});
 
-	const isRead =
-		filter === "read" ? true : filter === "unread" ? false : undefined;
-
 	const { data: result } = useQuery({
-		...articleListOptions({
-			isRead,
-			search: q,
-			sort,
-			tagIds: selectedTagIds,
-			limit: 20,
-			offset: (page - 1) * 20,
-		}),
+		...articleListOptions(input),
 		initialData: initialData.articles,
 	});
 	const { data: tagList = [] } = useQuery({
@@ -57,9 +53,25 @@ export function useArchivePage() {
 		initialData: initialData.tags,
 	});
 
-	const articles = result?.items ?? [];
 	const total = result?.total ?? 0;
-	const totalPages = Math.ceil(total / 20);
+	const totalPages = Math.ceil(total / pageSize);
+	const loaded = mobile ? Math.min(extra, Math.max(0, totalPages - page)) : 0;
+	const more = useQueries({
+		queries: Array.from({ length: loaded }, (_, i) =>
+			articleListOptions({ ...input, offset: (page + i) * pageSize }),
+		),
+	});
+	const articles = [
+		...new Map(
+			[
+				...(result?.items ?? []),
+				...more.flatMap((r) => r.data?.items ?? []),
+			].map((item) => [item.id, item]),
+		).values(),
+	];
+	const failed = more.find((r) => r.isError);
+	const loading = more.some((r) => r.isFetching);
+
 	useEffect(() => {
 		if (result && page > Math.max(1, totalPages))
 			void navigate({
@@ -72,26 +84,12 @@ export function useArchivePage() {
 	}, [result, page, totalPages, navigate]);
 
 	const selectedIds = Object.keys(rowSelection).filter(
-		(id) => rowSelection[id],
+		(id) => rowSelection[id] && articles.some((article) => article.id === id),
 	);
 
-	function updateSearch(partial: {
-		q?: string;
-		tag?: string;
-		tags?: string[];
-		filter?: "all" | "read" | "unread";
-		sort?: ArticleSort;
-		page?: number;
-	}) {
-		navigate({
-			search: (prev) => ({
-				...prev,
-				...partial,
-			}),
-			replace: true,
-		});
+	function updateSearch(partial: LibrarySearch) {
+		navigate({ search: (prev) => ({ ...prev, ...partial }), replace: true });
 	}
-
 	function goToPage(nextPage: number) {
 		const clampedPage = Math.min(
 			Math.max(nextPage, 1),
@@ -102,11 +100,15 @@ export function useArchivePage() {
 	}
 
 	return {
-		q,
-		filter,
-		sort,
-		tag,
-		selectedTagIds,
+		search,
+		mobile,
+		loading,
+		failed,
+		hasMore: page + loaded < totalPages,
+		loadMore: () => setExtra((n) => n + 1),
+		apply: (next: LibrarySearch) =>
+			navigate({ search: () => ({ ...next, page: undefined }), replace: true }),
+
 		page,
 		articles,
 		total,
@@ -123,24 +125,6 @@ export function useArchivePage() {
 		handleAddTag,
 		handleRemoveTag,
 		handleCreateTag,
-		updateQuery: (nextQuery: string) =>
-			updateSearch({
-				q: nextQuery.trim() ? nextQuery : undefined,
-				page: undefined,
-			}),
-		updateTags: (nextTags: string[]) =>
-			updateSearch({
-				tag: undefined,
-				tags: nextTags.length > 0 ? nextTags : undefined,
-				page: undefined,
-			}),
-		updateFilter: (nextFilter?: "all" | "read" | "unread") =>
-			updateSearch({ filter: nextFilter, page: undefined }),
-		updateSort: (nextSort: ArticleSort) =>
-			updateSearch({
-				sort: nextSort === "newest" ? undefined : nextSort,
-				page: undefined,
-			}),
 		goToPage,
 		clearSelection: () => setRowSelection({}),
 	};

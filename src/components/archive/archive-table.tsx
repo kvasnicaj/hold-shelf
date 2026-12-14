@@ -141,7 +141,7 @@ export function ArchiveTable({
 								<tr
 									key={row.id}
 									data-state={selectedRows[row.id] ? "selected" : undefined}
-									className="group/row h-11 cursor-pointer border-b transition-colors hover:bg-background data-[state=selected]:bg-select"
+									className="group/row h-11 group-data-[comfortable=true]/library:h-20 cursor-pointer border-b transition-colors hover:bg-background data-[state=selected]:bg-select"
 									onClick={() =>
 										void onOpenArticle(row.original.id, row.original.isRead)
 									}

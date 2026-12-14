@@ -33,7 +33,25 @@ export function resetMockApi(nextScenario: MockScenario = "default") {
 		nextScenario === "empty"
 			? []
 			: structuredClone(
-					nextScenario === "full-shelf" ? phoneShelfArticles : sampleArticles,
+					nextScenario === "large-library"
+						? Array.from({ length: 428 }, (_, i) => {
+								const original =
+									phoneShelfArticles[i % phoneShelfArticles.length];
+								return {
+									...original,
+									id:
+										i < phoneShelfArticles.length ? original.id : `entry-${i}`,
+									title:
+										i < phoneShelfArticles.length
+											? original.title
+											: `${original.title} · ${i}`,
+									createdAt: new Date(sampleDate.getTime() - i * 86400000),
+									wordCount: 600 + (i % 17) * 250,
+								};
+							})
+						: nextScenario === "full-shelf"
+							? phoneShelfArticles
+							: sampleArticles,
 				);
 	tags = nextScenario === "empty" ? [] : structuredClone(sampleTags);
 	trash = nextScenario === "empty" ? [] : structuredClone(sampleTrash);
@@ -54,20 +72,14 @@ export function getMockHomeData() {
 			savedThisWeek: articles.length,
 		},
 		recent: {
-			latestUnread: [...unread]
-				.sort(
-					(left, right) => right.createdAt.getTime() - left.createdAt.getTime(),
-				)
-				.slice(0, 4),
-			recentlySaved: articles.slice(0, 5),
-			recentlyFavorite: articles
-				.filter((article) => article.isFavorite)
-				.slice(0, 5),
-			oldestUnread: [...unread]
-				.sort(
-					(left, right) => left.createdAt.getTime() - right.createdAt.getTime(),
-				)
-				.slice(0, 5),
+			newestUnread: listSampleArticles({ isRead: false, limit: 6 }).items,
+			recentlySaved: listSampleArticles({ limit: 11 }).items,
+			oldestUnread: listSampleArticles({
+				isRead: false,
+				saved: "older",
+				sort: "oldest",
+				limit: 2,
+			}).items,
 		},
 		tags: tags.map((tag) => ({
 			...tag,
@@ -89,19 +101,44 @@ async function respond<T>(result: T): Promise<T> {
 }
 
 export function listSampleArticles(data: GetArticlesInput = {}) {
-	let items = articles.filter(
-		(article) =>
-			(data.isRead === undefined || article.isRead === data.isRead) &&
-			(data.isFavorite === undefined ||
-				article.isFavorite === data.isFavorite) &&
-			(!data.tagId || article.tags.some((tag) => tag.id === data.tagId)) &&
-			(!data.tagIds?.length ||
-				data.tagIds.every((id) => article.tags.some((tag) => tag.id === id))) &&
-			(!data.search ||
-				`${article.title} ${article.description} ${article.hostname} ${sampleReader.content.status === "ready" ? sampleReader.content.plainText : ""}`
-					.toLowerCase()
-					.includes(data.search.toLowerCase())),
-	);
+	let items = articles
+		.map((article, index) => ({
+			...article,
+			wordCount: article.wordCount ?? (index === 1 ? 1500 : 840),
+			progress:
+				sampleContinueReading.find((item) => item.id === article.id)
+					?.progress ?? 0,
+		}))
+		.filter(
+			(article) =>
+				(data.isRead === undefined || article.isRead === data.isRead) &&
+				(data.isFavorite === undefined ||
+					article.isFavorite === data.isFavorite) &&
+				(!data.source || article.hostname === data.source) &&
+				(!data.saved ||
+					(data.saved === "older"
+						? article.createdAt.getTime() < Date.now() - 2592000000
+						: article.createdAt.toISOString().startsWith(data.saved))) &&
+				(!data.duration ||
+					data.duration ===
+						(article.wordCount < 990
+							? "short"
+							: article.wordCount < 3410
+								? "medium"
+								: "long")) &&
+				(!data.inProgress ||
+					(article.progress > 0 && article.progress < 9800)) &&
+				(!data.untagged || !article.tags.length) &&
+				(!data.tagId || article.tags.some((tag) => tag.id === data.tagId)) &&
+				(!data.tagIds?.length ||
+					data.tagIds.some((id) =>
+						article.tags.some((tag) => tag.id === id),
+					)) &&
+				(!data.search ||
+					`${article.title} ${article.description} ${article.hostname} ${sampleReader.content.status === "ready" ? sampleReader.content.plainText : ""}`
+						.toLowerCase()
+						.includes(data.search.toLowerCase())),
+		);
 	if (data.sort === "title")
 		items = [...items].sort((a, b) =>
 			(a.title ?? a.url).localeCompare(b.title ?? b.url),
@@ -121,6 +158,29 @@ export function listSampleArticles(data: GetArticlesInput = {}) {
 	};
 }
 
+export const getLibraryOverview = fn(async () =>
+	respond({
+		all: articles.length,
+		months: Array.from(
+			new Set(articles.map((a) => a.createdAt.toISOString().slice(0, 7))),
+		),
+		unread: listSampleArticles({ isRead: false }).total,
+		read: listSampleArticles({ isRead: true }).total,
+		reading: listSampleArticles({ inProgress: true }).total,
+		favorites: listSampleArticles({ isFavorite: true }).total,
+		sources: Array.from(new Set(articles.map((a) => a.hostname))).flatMap(
+			(name) =>
+				name
+					? [
+							{
+								name,
+								count: articles.filter((a) => a.hostname === name).length,
+							},
+						]
+					: [],
+		),
+	}),
+);
 export const getArticles = fn(
 	async ({ data = {} }: { data?: GetArticlesInput } = {}) =>
 		respond(listSampleArticles(data)),

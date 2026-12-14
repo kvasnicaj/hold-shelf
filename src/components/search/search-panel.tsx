@@ -2,6 +2,10 @@ import { ArrowRight, MagnifyingGlass, X } from "@phosphor-icons/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { overviewOptions, views } from "#/components/archive/library-options";
+import { LibraryViews } from "#/components/archive/library-views";
+import type { LibraryView } from "#/components/archive/types";
+import { useLibraryPreferences } from "#/components/archive/use-library-preferences";
 import { useOpenArticle } from "#/components/articles/use-open-article";
 import {
 	getMatchCountLabel,
@@ -14,24 +18,54 @@ import { cn } from "#/lib/utils";
 import { getArticles } from "#/server/articles";
 
 type SearchPanelProps = {
+	initialView?: LibraryView;
+	initialTag?: string;
 	/** Called after the panel navigated or opened an article. */
 	onDone?: () => void;
 	/** Shows a close button; the dialog passes its own close. */
 	onClose?: () => void;
 };
 
-export function SearchPanel({ onDone, onClose }: SearchPanelProps) {
+export function SearchPanel({
+	onDone,
+	onClose,
+	initialTag,
+	initialView,
+}: SearchPanelProps) {
 	const [search, setSearch] = useState("");
 	const navigate = useNavigate();
+	const [view, setView] = useState<LibraryView>(initialView ?? "all");
+	const { recent = [], update } = useLibraryPreferences();
+	const { data: overview } = useQuery(overviewOptions());
+	const [tag, setTag] = useState(initialTag);
+	const scope = {
+		...(view === "all" ? {} : { filter: view }),
+		...(tag ? { tag } : {}),
+	};
+	function remember() {
+		if (trimmedSearch)
+			update({
+				recent: [
+					trimmedSearch,
+					...recent.filter((term) => term !== trimmedSearch),
+				].slice(0, 5),
+			});
+	}
 	const { handleOpenArticle } = useOpenArticle();
 	const trimmedSearch = search.trim();
 	const debouncedSearch = useDebouncedValue(trimmedSearch);
 	const showResults = trimmedSearch.length >= 2;
 	const { data, isError, isFetching, isPlaceholderData, refetch } = useQuery({
-		queryKey: ["articles", "top-search", debouncedSearch],
+		queryKey: ["articles", "top-search", tag, view, debouncedSearch],
 		queryFn: () =>
 			getArticles({
 				data: {
+					...(view === "read" || view === "unread"
+						? { isRead: view === "read" }
+						: {}),
+					...(view === "reading" ? { inProgress: true } : {}),
+					...(view === "favorites" ? { isFavorite: true } : {}),
+					...(tag ? { tagId: tag } : {}),
 					search: debouncedSearch,
 					limit: 6,
 				},
@@ -50,22 +84,24 @@ export function SearchPanel({ onDone, onClose }: SearchPanelProps) {
 		if (!trimmedSearch) return;
 		void navigate({
 			to: "/app/archive",
-			search: { q: trimmedSearch },
+			search: { ...scope, q: trimmedSearch },
 		});
+		remember();
 		onDone?.();
 	}
 
 	async function handleResultClick(article: { id: string; isRead: boolean }) {
+		remember();
 		onDone?.();
 		await navigate({
 			to: "/app/archive",
-			search: { q: trimmedSearch },
+			search: { ...scope, q: trimmedSearch },
 		});
 		await handleOpenArticle(article.id, article.isRead);
 	}
 
 	return (
-		<form onSubmit={handleSubmit}>
+		<form className="max-h-[90dvh] overflow-y-auto" onSubmit={handleSubmit}>
 			<div className="flex items-center gap-3 py-2 pr-2 pl-5">
 				<label
 					htmlFor="app-search"
@@ -78,7 +114,12 @@ export function SearchPanel({ onDone, onClose }: SearchPanelProps) {
 						type="search"
 						autoComplete="off"
 						enterKeyHint="search"
-						placeholder="Search all saved articles..."
+						maxLength={200}
+						placeholder={
+							view === "all"
+								? "Search all saved articles..."
+								: `Search ${views[view]}…`
+						}
 						value={search}
 						onChange={(event) => setSearch(event.target.value)}
 						className="min-w-0 flex-1 bg-transparent text-lg font-medium outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
@@ -98,6 +139,74 @@ export function SearchPanel({ onDone, onClose }: SearchPanelProps) {
 				)}
 			</div>
 
+			<div className="px-3 pb-2">
+				<LibraryViews value={view} onChange={setView} />
+				{tag && (
+					<Button
+						type="button"
+						className="mt-1"
+						variant="secondary"
+						onClick={() => setTag(undefined)}
+					>
+						Current tag <X />
+					</Button>
+				)}
+			</div>
+			{!trimmedSearch && (
+				<div className="max-h-[36dvh] overflow-y-auto px-4 text-sm">
+					{recent.length > 0 && (
+						<>
+							<div className="flex items-center justify-between">
+								<h3 className="text-xs font-semibold text-muted-foreground">
+									Recent searches
+								</h3>
+								<Button
+									type="button"
+									variant="ghost"
+									size="sm"
+									onClick={() => update({ recent: [] })}
+								>
+									Clear
+								</Button>
+							</div>
+							{recent.map((term) => (
+								<button
+									type="button"
+									key={term}
+									className="block h-10 w-full truncate text-left hover:text-primary"
+									onClick={() => setSearch(term)}
+								>
+									{term}
+								</button>
+							))}
+						</>
+					)}
+					{overview && overview.sources.length > 0 && (
+						<>
+							<h3 className="py-2 text-xs font-semibold text-muted-foreground">
+								Browse by source
+							</h3>
+							{overview.sources.slice(0, 5).map(({ name, count }) => (
+								<button
+									type="button"
+									className="flex min-h-10 w-full items-center justify-between gap-2 hover:text-primary"
+									key={name}
+									onClick={() => {
+										void navigate({
+											to: "/app/archive",
+											search: { ...scope, source: name },
+										});
+										onDone?.();
+									}}
+								>
+									<span className="truncate">{name}</span>
+									{count}
+								</button>
+							))}
+						</>
+					)}
+				</div>
+			)}
 			{showResults && (
 				<div
 					className="max-h-[40dvh] overflow-y-auto border-t p-1.5 sm:max-h-[min(60vh,28rem)]"

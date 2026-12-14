@@ -10,6 +10,12 @@ const meta = preview.meta({
 });
 
 export const Home = meta.story();
+export const ReadingQueue = meta.story({
+	parameters: { mockScenario: "full-shelf" },
+});
+export const LargeQueue = meta.story({
+	parameters: { mockScenario: "large-library" },
+});
 export const Library = meta.story({
 	parameters: { routePath: "/app/archive" },
 });
@@ -32,7 +38,7 @@ export const Phone = meta.story({
 	globals: { viewport: { value: "phoneWithToolbar", isRotated: false } },
 	play: async ({ canvas, canvasElement }) => {
 		const latest = within(
-			await canvas.findByRole("region", { name: "Latest unread" }),
+			await canvas.findByRole("region", { name: "Up next" }),
 		);
 		const nav = canvas.getByRole("navigation", { name: "Primary" });
 		await canvasElement.ownerDocument.fonts.ready;
@@ -45,7 +51,7 @@ export const Phone = meta.story({
 export const SaveAndReadWithKeyboard = meta.story({
 	play: async ({ canvas, canvasElement, step }) => {
 		const body = within(canvasElement.ownerDocument.body);
-		await canvas.findByRole("heading", { name: "Make time for a good read" });
+		await canvas.findByRole("heading", { name: "Home" });
 		await step("Save a link using the keyboard shortcut", async () => {
 			await userEvent.keyboard("s");
 			const save = within(
@@ -77,7 +83,7 @@ export const SaveAndReadWithKeyboard = meta.story({
 					).not.toBeInTheDocument(),
 				);
 				await expect(
-					await canvas.findByText("3 articles are waiting for you."),
+					await canvas.findByText("3 unread articles"),
 				).toBeVisible();
 				const savedLinks = await canvas.findAllByRole("link", {
 					name: "Your saved demo article",
@@ -91,7 +97,7 @@ export const PhoneSaveFlow = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
 	play: async ({ canvas, canvasElement, step }) => {
 		const body = within(canvasElement.ownerDocument.body);
-		await canvas.findByRole("heading", { name: "Latest unread" });
+		await canvas.findByRole("heading", { name: "Your articles" });
 		await step("Save from the phone navigation", async () => {
 			await userEvent.click(
 				canvas.getByRole("button", { name: "Save a link" }),
@@ -108,7 +114,7 @@ export const PhoneSaveFlow = meta.story({
 				expect(body.getByText("Saved to Unread")).toBeVisible(),
 			);
 			await expect(
-				await canvas.findByRole("link", { name: "All 3" }),
+				await canvas.findByRole("link", { name: "Your saved demo article" }),
 			).toBeVisible();
 		});
 		await step("Open the saved article from the confirmation", async () => {
@@ -120,5 +126,81 @@ export const PhoneSaveFlow = meta.story({
 				await reader.findByRole("heading", { name: "Your saved demo article" }),
 			).toBeVisible();
 		});
+	},
+});
+
+export const LargeLibrary = meta.story({
+	parameters: { routePath: "/app/archive", mockScenario: "large-library" },
+});
+export const PhoneLibrary = meta.story({
+	parameters: { routePath: "/app/archive", mockScenario: "large-library" },
+	globals: { viewport: { value: "phone", isRotated: false } },
+	play: async ({ canvas, canvasElement }) => {
+		const body = within(canvasElement.ownerDocument.body);
+		await canvas.findByText("428 articles");
+		await waitFor(() =>
+			expect(canvas.getAllByRole("article")).toHaveLength(40),
+		);
+		const rows = canvas.getAllByRole("article");
+		await expect(rows[0].getBoundingClientRect().top).toBeLessThan(200);
+		await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+		const sheet = within(await body.findByRole("dialog", { name: "Filters" }));
+		await userEvent.selectOptions(
+			sheet.getByLabelText("Reading time"),
+			"short",
+		);
+		await userEvent.click(
+			await sheet.findByRole("button", { name: /Show [0-9]+ articles/ }),
+		);
+		await canvas.findByRole("button", { name: "Remove Under 5 min" });
+		await userEvent.click(canvas.getByRole("button", { name: "Clear all" }));
+		await canvas.findByText("428 articles");
+		await userEvent.click(canvas.getByRole("button", { name: "Load more" }));
+		await waitFor(() =>
+			expect(canvas.getAllByRole("article")).toHaveLength(80),
+		);
+	},
+});
+
+export const SavedLibraryView = meta.story({
+	parameters: {
+		routePath: "/app/archive?filter=unread",
+		mockScenario: "large-library",
+	},
+	play: async ({ canvas, canvasElement }) => {
+		const body = within(canvasElement.ownerDocument.body);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Filters" }),
+		);
+		const sheet = within(await body.findByRole("dialog", { name: "Filters" }));
+		await userEvent.selectOptions(
+			sheet.getByLabelText("Reading time"),
+			"short",
+		);
+		await userEvent.type(sheet.getByLabelText("Filter name"), "Coffee break");
+		await userEvent.click(sheet.getByRole("button", { name: "Save filter" }));
+		await userEvent.click(sheet.getByRole("button", { name: "Reset" }));
+		await userEvent.click(sheet.getByRole("button", { name: "Coffee break" }));
+		await expect(sheet.getByLabelText("Reading time")).toHaveValue("short");
+		await expect(sheet.getByLabelText("Reading status")).toHaveValue("unread");
+		await userEvent.click(
+			sheet.getByRole("button", { name: "Remove Coffee break" }),
+		);
+		await userEvent.click(
+			await sheet.findByRole("button", { name: /Show [0-9]+ articles/ }),
+		);
+		await canvas.findByRole("button", { name: "Remove Under 5 min" });
+		await userEvent.keyboard("/");
+		const dialog = within(await body.findByRole("dialog", { name: "Search" }));
+		await expect(
+			dialog.getByRole("button", { name: "Unread" }),
+		).toHaveAttribute("aria-pressed", "true");
+		await userEvent.click(dialog.getByRole("button", { name: "All" }));
+		await userEvent.type(dialog.getByRole("searchbox"), "typography{Enter}");
+		await canvas.findByRole("button", { name: "Remove typography" });
+		await expect(canvas.getByRole("button", { name: "All" })).toHaveAttribute(
+			"aria-pressed",
+			"true",
+		);
 	},
 });

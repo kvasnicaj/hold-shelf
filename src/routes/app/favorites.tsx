@@ -1,18 +1,22 @@
-import { createFileRoute } from "@tanstack/react-router";
-import {
-	loadArticleCollectionRoute,
-	validateArticleCollectionSearch,
-} from "#/components/articles/helpers";
-import { FavoritesPage } from "#/components/favorites/favorites-page";
-
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { pageSize } from "#/components/archive/library-options";
+import { validateArticleCollectionSearch } from "#/components/articles/helpers";
 export const Route = createFileRoute("/app/favorites")({
-	validateSearch: validateArticleCollectionSearch,
+	validateSearch: (s) => validateArticleCollectionSearch(s, 20),
 	loaderDeps: ({ search }) => search,
-	loader: ({ deps, context }) =>
-		loadArticleCollectionRoute({
-			queryClient: context.queryClient,
-			filters: { isFavorite: true },
-			search: deps,
-		}),
-	component: FavoritesPage,
+	loader: ({
+		deps: search,
+		location,
+	}): import("#/components/articles/types").ArticleCollectionLoaderData => {
+		throw redirect({
+			to: "/app/archive",
+			search: {
+				...search,
+				filter: "favorites",
+				page: Math.floor((((search.page ?? 1) - 1) * 20) / pageSize) + 1,
+			},
+			hash: location.hash,
+			replace: true,
+		});
+	},
 });

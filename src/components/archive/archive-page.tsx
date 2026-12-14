@@ -1,17 +1,24 @@
-import { ArchiveFilters } from "#/components/archive/archive-filters";
 import { ArchiveTable } from "#/components/archive/archive-table";
 import { useArchivePage } from "#/components/archive/use-archive-page";
 import { BulkActionsPanel } from "#/components/articles/bulk-actions-panel";
-import { PageHeading } from "#/components/layout/page-heading";
 import { AppPagination } from "#/components/pagination/app-pagination";
+import { Button } from "#/components/ui/button";
 import { getArticleCountLabel } from "#/lib/formatters";
+import { pageSize } from "./library-options";
+import { LibraryToolbar } from "./library-toolbar";
+import { LoadMore } from "./load-more";
+import { useLibraryPreferences } from "./use-library-preferences";
 
 export function ArchivePage() {
+	const { comfortable = false, update } = useLibraryPreferences();
 	const {
-		q,
-		filter,
-		sort,
-		selectedTagIds,
+		search,
+		apply,
+		mobile,
+		loading,
+		failed,
+		hasMore,
+		loadMore,
 		page,
 		articles,
 		total,
@@ -28,17 +35,21 @@ export function ArchivePage() {
 		handleAddTag,
 		handleRemoveTag,
 		handleCreateTag,
-		updateQuery,
-		updateTags,
-		updateFilter,
-		updateSort,
 		goToPage,
 		clearSelection,
 	} = useArchivePage();
 
 	return (
-		<div className="w-full space-y-4">
-			<PageHeading title="Library" count={getArticleCountLabel(total)} />
+		<div className="w-full max-md:-mt-4 md:space-y-4">
+			<LibraryToolbar
+				search={search}
+				tags={tagList}
+				mobile={mobile}
+				count={getArticleCountLabel(total)}
+				apply={apply}
+				comfortable={comfortable}
+				toggle={() => update({ comfortable: !comfortable })}
+			/>
 
 			{selectedIds.length > 0 && (
 				<BulkActionsPanel
@@ -50,48 +61,62 @@ export function ArchivePage() {
 				/>
 			)}
 
-			<ArchiveFilters
-				selectedTagIds={selectedTagIds}
-				q={q}
-				filter={filter}
-				sort={sort}
-				tagList={tagList}
-				onSearch={updateQuery}
-				onTagsChange={updateTags}
-				onFilterChange={updateFilter}
-				onSortChange={updateSort}
-			/>
-
 			{articles.length === 0 ? (
 				<div className="flex flex-col items-center justify-center py-20 text-center">
 					<p className="text-lg text-muted-foreground">
-						{q || selectedTagIds.length > 0
+						{Object.values(search).some(Boolean)
 							? "No articles match your filters."
 							: "No articles yet."}
 					</p>
 				</div>
 			) : (
 				<>
-					<ArchiveTable
-						articles={articles}
-						rowSelection={rowSelection}
-						onRowSelectionChange={setRowSelection}
-						groupedByMonth={sort !== "title"}
-						availableTags={tagList}
-						onAddTag={handleAddTag}
-						onRemoveTag={handleRemoveTag}
-						onCreateTag={handleCreateTag}
-						onOpenArticle={handleOpenArticle}
-						onToggleRead={handleToggleRead}
-						onToggleFavorite={handleToggleFavorite}
-						onDelete={handleDelete}
-					/>
-
-					<AppPagination
-						page={page}
-						totalPages={totalPages}
-						onPageChange={goToPage}
-					/>
+					<div data-comfortable={comfortable} className="group/library">
+						<ArchiveTable
+							articles={articles}
+							rowSelection={rowSelection}
+							onRowSelectionChange={setRowSelection}
+							groupedByMonth={search.sort !== "title"}
+							availableTags={tagList}
+							onAddTag={handleAddTag}
+							onRemoveTag={handleRemoveTag}
+							onCreateTag={handleCreateTag}
+							onOpenArticle={handleOpenArticle}
+							onToggleRead={handleToggleRead}
+							onToggleFavorite={handleToggleFavorite}
+							onDelete={handleDelete}
+						/>
+					</div>
+					<div className="space-y-2 pb-4 text-center text-meta text-muted-foreground">
+						{total > pageSize && (
+							<p>
+								{(page - 1) * pageSize + 1}–
+								{(page - 1) * pageSize + articles.length} of {total}
+							</p>
+						)}
+						{mobile ? (
+							<>
+								{page > 1 && (
+									<Button variant="ghost" onClick={() => goToPage(page - 1)}>
+										Previous page
+									</Button>
+								)}
+								{(hasMore || failed || loading) && (
+									<LoadMore
+										loading={loading}
+										failed={!!failed}
+										load={failed ? () => void failed.refetch() : loadMore}
+									/>
+								)}
+							</>
+						) : (
+							<AppPagination
+								page={page}
+								totalPages={totalPages}
+								onPageChange={goToPage}
+							/>
+						)}
+					</div>
 				</>
 			)}
 		</div>

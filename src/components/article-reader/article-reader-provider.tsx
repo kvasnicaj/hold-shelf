@@ -17,11 +17,12 @@ export function ArticleReaderProvider({
 				openArticle: (id) => {
 					void navigate({
 						hash: `article=${encodeURIComponent(id)}`,
+						resetScroll: false,
 						search: true,
 					});
 				},
 				closeArticle: () => {
-					void navigate({ hash: "", search: true });
+					void navigate({ hash: "", resetScroll: false, search: true });
 				},
 			}}
 		>

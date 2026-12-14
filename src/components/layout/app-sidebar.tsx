@@ -1,14 +1,24 @@
-import { MagnifyingGlass, Plus } from "@phosphor-icons/react";
+import {
+	BookmarkSimple,
+	BookOpen,
+	Books,
+	Check,
+	CircleHalf,
+	House,
+	MagnifyingGlass,
+	Plus,
+} from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
+import { overviewOptions } from "#/components/archive/library-options";
+import type { LibraryView } from "#/components/archive/types";
 import { BrandLogo } from "#/components/brand/brand-logo";
 import { SEARCH_FIELD_CLASS_NAME } from "#/components/layout/helpers";
-import { primaryNavItems, unreadNavHref } from "#/components/layout/nav-items";
 import { NavLink } from "#/components/layout/nav-link";
 import { SaveLinkAction } from "#/components/layout/save-link-action";
 import { SidebarTagsSection } from "#/components/layout/sidebar-tags-section";
 import { SidebarUserMenu } from "#/components/layout/sidebar-user-menu";
-import { useUnreadCount } from "#/components/layout/use-unread-count";
+
 import { useSearch } from "#/components/search/use-search";
 import { Button } from "#/components/ui/button";
 import { cn } from "#/lib/utils";
@@ -18,7 +28,27 @@ export function AppSidebar() {
 	const routerState = useRouterState();
 	const currentPath = routerState.location.pathname;
 	const searchParams = routerState.location.search as Record<string, string>;
-	const unreadCount = useUnreadCount();
+	const { data: counts } = useQuery(overviewOptions());
+	const active =
+		currentPath === "/app/archive"
+			? (searchParams.filter ?? "all")
+			: currentPath === "/app/articles"
+				? "unread"
+				: currentPath === "/app/favorites"
+					? "favorites"
+					: null;
+	const links: {
+		view: LibraryView;
+		icon: typeof Books;
+		label: string;
+		key?: string;
+	}[] = [
+		{ view: "all", icon: Books, label: "All articles", key: "l" },
+		{ view: "unread", icon: BookOpen, label: "Unread", key: "u" },
+		{ view: "reading", icon: CircleHalf, label: "In progress" },
+		{ view: "favorites", icon: BookmarkSimple, label: "Favorites", key: "f" },
+		{ view: "read", icon: Check, label: "Read" },
+	];
 	const search = useSearch();
 
 	const { data: tagList = [] } = useQuery({
@@ -60,21 +90,28 @@ export function AppSidebar() {
 				</button>
 			</div>
 
-			<div className="flex min-h-0 flex-1 flex-col">
+			<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
 				<nav aria-label="Main" className="mr-3 space-y-0.5">
-					{primaryNavItems.map((item) => (
+					<NavLink
+						href="/app/home"
+						label="Home"
+						icon={House}
+						shortcutKey="h"
+						isActive={currentPath === "/app/home"}
+					/>
+					<p className="px-2 pt-4 pb-1 text-xs font-semibold text-muted-foreground">
+						Library
+					</p>
+					{links.map(({ view, icon, label, key }) => (
 						<NavLink
-							key={item.href}
-							href={item.href}
-							icon={item.icon}
-							label={item.label}
-							isActive={currentPath === item.href}
-							shortcutKey={item.shortcutKey}
-							badge={
-								item.href === unreadNavHref && unreadCount > 0
-									? unreadCount
-									: undefined
-							}
+							key={view}
+							href="/app/archive"
+							filter={view}
+							icon={icon}
+							label={label}
+							isActive={active === view}
+							shortcutKey={key}
+							badge={counts?.[view]}
 						/>
 					))}
 				</nav>

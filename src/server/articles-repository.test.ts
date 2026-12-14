@@ -13,7 +13,10 @@ import * as extraction from "#/server/article-content";
 import { createArticlesRepository } from "#/server/articles-repository";
 import { ArticleAlreadyExistsError } from "#/server/articles-service";
 import { withBackgroundContext } from "#/server/background";
-import { createDashboardRepository } from "#/server/dashboard-repository";
+import {
+	createDashboardRepository,
+	libraryOverview,
+} from "#/server/dashboard-repository";
 import { importBackupArticles } from "#/server/library-import";
 import {
 	deleteTrashForUser,
@@ -96,7 +99,7 @@ it("handles 100 article operations within D1 limits and excludes Trash without l
 	await tagRepo.removeTagFromArticles({ tagId: "tag", articleIds: ids });
 	expect(await repo.listArticleTags(ids)).toHaveLength(0);
 });
-it("finds the latest unread saves even when the five most recent saves are read", async () => {
+it("filters quick reads and partial progress across months without counting trash or other accounts", async () => {
 	const rows = Array.from({ length: 12 }, (_, index) => ({
 		id: `article-${index}`,
 		userId: index === 11 ? "other" : "owner",
@@ -107,14 +110,59 @@ it("finds the latest unread saves even when the five most recent saves are read"
 	await database.db.insert(articles).values(rows);
 	await database.db.insert(articleTrash).values({ articleId: "article-10" });
 
-	const { latestUnread, recentlySaved } =
+	for (const row of rows)
+		await database.db.insert(articleContentCache).values({
+			articleId: row.id,
+			status: "ready",
+			wordCount: row.id === "article-0" ? 990 : 989,
+			sourceUrl: row.url,
+			extractionVersion: "test",
+			fetchedAt: new Date(),
+		});
+	await database.db.insert(readingProgress).values([
+		{ articleId: "article-2", progress: 3700 },
+		{ articleId: "article-3", progress: 9800 },
+	]);
+	const repo = createArticlesRepository();
+	const input = {
+		userId: "owner",
+		sort: "newest",
+		limit: 40,
+		offset: 0,
+	} as const;
+	const result = await repo.listArticles({
+		...input,
+		inProgress: true,
+		untagged: true,
+		saved: "2026-01",
+		duration: "short",
+	});
+	expect(result.total).toBe(1);
+	expect(result.rows[0]).toMatchObject({
+		id: "article-2",
+		progress: 3700,
+		wordCount: 989,
+	});
+	expect(
+		(await repo.listArticles({ ...input, duration: "medium", saved: "2026" }))
+			.total,
+	).toBe(1);
+	expect((await repo.listArticles({ ...input, saved: "2025" })).total).toBe(0);
+	expect(await libraryOverview("owner")).toMatchObject({
+		all: 10,
+		reading: 1,
+		unread: 5,
+		read: 5,
+	});
+	const { newestUnread, recentlySaved } =
 		await createDashboardRepository().getRecentArticles("owner");
-	expect(recentlySaved.every(({ isRead }) => isRead)).toBe(true);
-	expect(latestUnread.map(({ id }) => id)).toEqual([
+	expect(recentlySaved.slice(0, 5).every(({ isRead }) => isRead)).toBe(true);
+	expect(newestUnread.map(({ id }) => id)).toEqual([
 		"article-4",
 		"article-3",
 		"article-2",
 		"article-1",
+		"article-0",
 	]);
 });
 it("returns the saved text around a body match with search results", async () => {
