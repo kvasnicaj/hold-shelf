@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DocumentationLayout } from "#/components/documentation/documentation-layout";
 import { DocumentationSection } from "#/components/documentation/documentation-section";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Documentation/Layout",
 	component: DocumentationLayout,
 	args: {
@@ -19,10 +19,7 @@ const meta = {
 	},
 	parameters: { layout: "fullscreen" },
 	tags: ["!autodocs"],
-} satisfies Meta<typeof DocumentationLayout>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Api: Story = {};
-export const Cli: Story = { args: { kind: "cli" } };
+export const Api = meta.story();
+export const Cli = meta.story({ args: { kind: "cli" } });

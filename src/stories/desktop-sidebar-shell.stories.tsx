@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DesktopSidebarShell } from "#/components/ui/desktop-sidebar-shell";
 import { SidebarInset, SidebarProvider } from "#/components/ui/sidebar";
 import { StorySidebarContent } from "#/stories/story-sidebar-content";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Desktop Sidebar Shell",
 	component: DesktopSidebarShell,
 	args: {
@@ -25,11 +25,8 @@ const meta = {
 			</SidebarProvider>
 		),
 	],
-} satisfies Meta<typeof DesktopSidebarShell>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Expanded: Story = {};
-export const Collapsed: Story = { args: { state: "collapsed" } };
-export const Floating: Story = { args: { variant: "floating" } };
+export const Expanded = meta.story();
+export const Collapsed = meta.story({ args: { state: "collapsed" } });
+export const Floating = meta.story({ args: { variant: "floating" } });

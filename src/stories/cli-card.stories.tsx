@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CliCard } from "#/components/settings/cli-card";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Settings/CLI",
 	component: CliCard,
 	tags: ["!autodocs"],
@@ -12,9 +12,6 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof CliCard>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { TagChip } from "#/components/tags/tag-chip";
 import { useStoryState } from "#/stories/use-story-state";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Tags/Tag chip",
 	component: TagChip,
 	args: { children: "Design", count: 12, isActive: false, onClick: fn() },
@@ -19,12 +19,9 @@ const meta = {
 			/>
 		);
 	},
-} satisfies Meta<typeof TagChip>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
 	play: async ({ canvas }) => {
 		const chip = canvas.getByRole("button", { name: /Design/ });
 		await expect(chip).toHaveAttribute("aria-pressed", "false");
@@ -33,6 +30,6 @@ export const Default: Story = {
 		await userEvent.keyboard("{Enter}");
 		await waitFor(() => expect(chip).toHaveAttribute("aria-pressed", "false"));
 	},
-};
-export const Active: Story = { args: { isActive: true } };
-export const WithoutCount: Story = { args: { count: undefined } };
+});
+export const Active = meta.story({ args: { isActive: true } });
+export const WithoutCount = meta.story({ args: { count: undefined } });

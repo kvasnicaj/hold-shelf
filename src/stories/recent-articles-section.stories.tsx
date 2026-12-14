@@ -1,15 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RecentArticlesSection } from "#/components/home/recent-articles-section";
-
 import { sampleContinueReading, sampleRecent } from "#/stories/fixtures";
 import { articleActions } from "#/stories/helpers";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Home/Recent articles",
 	component: RecentArticlesSection,
 	args: {
 		...sampleRecent,
-
 		leadId: sampleContinueReading[0].id,
 		availableTags: articleActions.availableTags,
 	},
@@ -20,18 +18,14 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof RecentArticlesSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Populated: Story = {};
-export const Empty: Story = {
+export const Populated = meta.story();
+export const Empty = meta.story({
 	args: {
 		newestUnread: [],
-
 		leadId: undefined,
 		recentlySaved: [],
 		oldestUnread: [],
 	},
-};
+});

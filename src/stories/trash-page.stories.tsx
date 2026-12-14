@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { TrashPage } from "#/components/library/trash-page";
 import { sampleTrash } from "#/stories/fixtures";
@@ -6,8 +5,9 @@ import {
 	permanentlyDeleteTrash,
 	restoreArticles,
 } from "../../.storybook/mocks/api";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Pages/Trash",
 	component: TrashPage,
 	parameters: { layout: "fullscreen", routePath: "/app/trash" },
@@ -19,19 +19,16 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof TrashPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const Empty: Story = { parameters: { mockScenario: "empty" } };
-export const Loading: Story = { parameters: { mockScenario: "loading" } };
-export const Failure: Story = { parameters: { mockScenario: "error" } };
-export const Phone: Story = {
+export const Default = meta.story();
+export const Empty = meta.story({ parameters: { mockScenario: "empty" } });
+export const Loading = meta.story({ parameters: { mockScenario: "loading" } });
+export const Failure = meta.story({ parameters: { mockScenario: "error" } });
+export const Phone = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
-export const RestoreArticle: Story = {
+});
+export const RestoreArticle = meta.story({
 	play: async ({ canvas }) => {
 		const title = sampleTrash[0].title ?? sampleTrash[0].url;
 		const row = (await canvas.findByText(title)).closest("li");
@@ -45,8 +42,8 @@ export const RestoreArticle: Story = {
 		});
 		await expect(permanentlyDeleteTrash).not.toHaveBeenCalled();
 	},
-};
-export const ConfirmPermanentDeletion: Story = {
+});
+export const ConfirmPermanentDeletion = meta.story({
 	play: async ({ canvas, canvasElement }) => {
 		const title = sampleTrash[0].title ?? sampleTrash[0].url;
 		const trigger = await canvas.findByRole("button", {
@@ -78,4 +75,4 @@ export const ConfirmPermanentDeletion: Story = {
 			data: { mode: "selected", ids: [sampleTrash[0].id] },
 		});
 	},
-};
+});

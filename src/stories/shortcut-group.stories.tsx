@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { NAVIGATION_SHORTCUTS } from "#/components/shortcuts/helpers";
 import { ShortcutGroup } from "#/components/shortcuts/shortcut-group";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Shortcuts/Group",
 	component: ShortcutGroup,
 	args: { title: "Navigation", shortcuts: NAVIGATION_SHORTCUTS },
@@ -13,9 +13,6 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ShortcutGroup>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

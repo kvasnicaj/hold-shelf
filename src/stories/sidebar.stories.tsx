@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
 	Sidebar,
 	SidebarInset,
@@ -7,8 +6,9 @@ import {
 	SidebarTrigger,
 } from "#/components/ui/sidebar";
 import { StorySidebarContent } from "#/stories/story-sidebar-content";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Sidebar",
 	component: Sidebar,
 	args: { collapsible: "icon" },
@@ -31,17 +31,14 @@ const meta = {
 			</SidebarInset>
 		</SidebarProvider>
 	),
-} satisfies Meta<typeof Sidebar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Expanded: Story = {};
-export const Floating: Story = { args: { variant: "floating" } };
-export const Inset: Story = { args: { variant: "inset" } };
-export const Right: Story = { args: { side: "right" } };
-export const Static: Story = { args: { collapsible: "none" } };
-export const Loading: Story = {
+export const Expanded = meta.story();
+export const Floating = meta.story({ args: { variant: "floating" } });
+export const Inset = meta.story({ args: { variant: "inset" } });
+export const Right = meta.story({ args: { side: "right" } });
+export const Static = meta.story({ args: { collapsible: "none" } });
+export const Loading = meta.story({
 	render: (args) => (
 		<SidebarProvider>
 			<Sidebar {...args}>
@@ -52,7 +49,7 @@ export const Loading: Story = {
 			</SidebarInset>
 		</SidebarProvider>
 	),
-};
-export const Phone: Story = {
+});
+export const Phone = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
+});

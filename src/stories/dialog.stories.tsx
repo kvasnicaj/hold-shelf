@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "#/components/ui/button";
 import {
 	Dialog,
@@ -10,8 +9,9 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "#/components/ui/dialog";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Dialog",
 	parameters: { docs: { story: { inline: false, height: "480px" } } },
 	component: Dialog,
@@ -39,10 +39,7 @@ const meta = {
 			</DialogContent>
 		</Dialog>
 	),
-} satisfies Meta<typeof Dialog>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Closed: Story = {};
-export const Open: Story = { args: { defaultOpen: true } };
+export const Closed = meta.story();
+export const Open = meta.story({ args: { defaultOpen: true } });

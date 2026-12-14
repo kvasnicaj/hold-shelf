@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArticleReaderFallback } from "#/components/article-reader/article-reader-fallback";
-
 import { sampleArticle } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Reader/Unavailable content",
 	component: ArticleReaderFallback,
 	args: {
@@ -18,9 +17,6 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ArticleReaderFallback>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

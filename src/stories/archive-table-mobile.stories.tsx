@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ArchiveTableMobile } from "#/components/archive/archive-table-mobile";
 import { sampleArticles } from "#/stories/fixtures";
 import { archiveActions } from "#/stories/helpers";
 import { useStoryState } from "#/stories/use-story-state";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Library/Mobile table",
 	component: ArchiveTableMobile,
 	args: {
@@ -36,14 +36,11 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ArchiveTableMobile>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Grouped: Story = {};
-export const Ungrouped: Story = { args: { groupedByMonth: false } };
-export const Selected: Story = {
+export const Grouped = meta.story();
+export const Ungrouped = meta.story({ args: { groupedByMonth: false } });
+export const Selected = meta.story({
 	args: { rowSelection: { "article-1": true } },
-};
-export const Empty: Story = { args: { articles: [] } };
+});
+export const Empty = meta.story({ args: { articles: [] } });

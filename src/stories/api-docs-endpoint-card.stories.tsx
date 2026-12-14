@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ApiDocsEndpointCard } from "#/components/api-docs/api-docs-endpoint-card";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Documentation/Endpoint",
 	component: ApiDocsEndpointCard,
 	args: {
@@ -36,9 +36,6 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ApiDocsEndpointCard>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

@@ -1,18 +1,24 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArticleRowMenu } from "#/components/articles/article-row-menu";
-
 import { sampleArticle, sampleArticles } from "#/stories/fixtures";
 import { articleActions } from "#/stories/helpers";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Articles/Row menu",
 	component: ArticleRowMenu,
-	args: { ...articleActions, article: sampleArticle },
-} satisfies Meta<typeof ArticleRowMenu>;
+	args: {
+		availableTags: articleActions.availableTags,
+		onAddTag: articleActions.onAddTag,
+		onRemoveTag: articleActions.onRemoveTag,
+		onCreateTag: articleActions.onCreateTag,
+		onToggleRead: articleActions.onToggleRead,
+		onToggleFavorite: articleActions.onToggleFavorite,
+		onDelete: articleActions.onDelete,
+		onSelect: articleActions.onSelect,
+		article: sampleArticle,
+	},
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Unread: Story = {};
-export const Read: Story = { args: { article: sampleArticles[1] } };
-export const Selected: Story = { args: { selected: true } };
+export const Unread = meta.story();
+export const Read = meta.story({ args: { article: sampleArticles[1] } });
+export const Selected = meta.story({ args: { selected: true } });

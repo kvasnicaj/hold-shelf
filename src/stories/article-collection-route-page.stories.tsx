@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ArticleCollectionRoutePage } from "#/components/articles/article-collection-route-page";
 import { sampleArticles, sampleTags } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Articles/Collection route page",
 	component: ArticleCollectionRoutePage,
 	args: {
@@ -28,9 +28,6 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ArticleCollectionRoutePage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

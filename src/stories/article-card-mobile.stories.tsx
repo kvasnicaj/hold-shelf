@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ArticleCardMobile } from "#/components/articles/article-card-mobile";
 import { sampleArticle, sampleArticles } from "#/stories/fixtures";
 import { articleActions } from "#/stories/helpers";
 import { useStoryState } from "#/stories/use-story-state";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Articles/Mobile card",
 	component: ArticleCardMobile,
 	args: { ...articleActions, article: sampleArticle, selected: false },
@@ -36,12 +36,9 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ArticleCardMobile>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Unread: Story = {
+export const Unread = meta.story({
 	play: async ({ canvas, canvasElement, args }) => {
 		const trigger = canvas.getByRole("button", {
 			name: `More actions for ${sampleArticle.title}`,
@@ -67,11 +64,11 @@ export const Unread: Story = {
 		await userEvent.keyboard("{Escape}");
 		await waitFor(() => expect(trigger).toHaveFocus());
 	},
-};
-export const Read: Story = { args: { article: sampleArticles[1] } };
-export const Selected: Story = {
+});
+export const Read = meta.story({ args: { article: sampleArticles[1] } });
+export const Selected = meta.story({
 	args: { selected: true, selectionMode: true },
-};
-export const WithoutTags: Story = {
+});
+export const WithoutTags = meta.story({
 	args: { article: { ...sampleArticle, tags: [] } },
-};
+});

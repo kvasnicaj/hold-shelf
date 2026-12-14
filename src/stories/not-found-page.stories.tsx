@@ -1,17 +1,14 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { NotFoundPage } from "#/components/layout/not-found-page";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Pages/Not found",
 	component: NotFoundPage,
 	parameters: { layout: "fullscreen" },
 	tags: ["!autodocs"],
-} satisfies Meta<typeof NotFoundPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const Phone: Story = {
+export const Default = meta.story();
+export const Phone = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
+});

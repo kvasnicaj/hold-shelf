@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { EmptyLibraryCta } from "#/components/home/empty-library-cta";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Home/Empty library",
 	component: EmptyLibraryCta,
 	decorators: [
@@ -11,9 +11,6 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof EmptyLibraryCta>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

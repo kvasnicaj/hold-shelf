@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ThemeChoice } from "#/components/theme/theme-choice";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Theme/Choice",
 	component: ThemeChoice,
-} satisfies Meta<typeof ThemeChoice>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

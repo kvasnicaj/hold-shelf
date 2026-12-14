@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
 	Pagination,
 	PaginationContent,
@@ -8,8 +7,9 @@ import {
 	PaginationNext,
 	PaginationPrevious,
 } from "#/components/ui/pagination";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Pagination",
 	component: Pagination,
 	render: () => (
@@ -38,9 +38,6 @@ const meta = {
 			</PaginationContent>
 		</Pagination>
 	),
-} satisfies Meta<typeof Pagination>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

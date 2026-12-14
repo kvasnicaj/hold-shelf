@@ -1,9 +1,9 @@
 import { Check } from "@phosphor-icons/react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { BulkActionButton } from "#/components/articles/bulk-action-button";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Articles/Bulk action button",
 	component: BulkActionButton,
 	args: { icon: Check, label: "Mark read", onClick: fn() },
@@ -14,10 +14,7 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof BulkActionButton>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const WithLabel: Story = {};
-export const IconOnly: Story = { args: { showLabel: false } };
+export const WithLabel = meta.story();
+export const IconOnly = meta.story({ args: { showLabel: false } });

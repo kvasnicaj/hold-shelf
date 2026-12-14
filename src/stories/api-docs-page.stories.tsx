@@ -1,17 +1,14 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ApiDocsPage } from "#/components/api-docs/api-docs-page";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Pages/API docs",
 	component: ApiDocsPage,
 	parameters: { layout: "fullscreen" },
 	tags: ["!autodocs"],
-} satisfies Meta<typeof ApiDocsPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const Phone: Story = {
+export const Default = meta.story();
+export const Phone = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
+});

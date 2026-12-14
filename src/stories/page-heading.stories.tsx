@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PageHeading } from "#/components/layout/page-heading";
 import { Button } from "#/components/ui/button";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/Page heading",
 	component: PageHeading,
 	args: {
@@ -18,13 +18,10 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof PageHeading>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const WithoutCount: Story = { args: { count: undefined } };
-export const TitleOnly: Story = {
+export const Default = meta.story();
+export const WithoutCount = meta.story({ args: { count: undefined } });
+export const TitleOnly = meta.story({
 	args: { count: undefined, description: undefined, actions: undefined },
-};
+});

@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Toggle Group",
 	component: ToggleGroup,
 	args: {
@@ -16,13 +16,10 @@ const meta = {
 			<ToggleGroupItem value="read">Read</ToggleGroupItem>
 		</ToggleGroup>
 	),
-} satisfies Meta<typeof ToggleGroup>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Single: Story = {};
-export const Multiple: Story = {
+export const Single = meta.story();
+export const Multiple = meta.story({
 	args: { type: "multiple", defaultValue: ["unread", "read"] },
-};
-export const Disabled: Story = { args: { disabled: true } };
+});
+export const Disabled = meta.story({ args: { disabled: true } });

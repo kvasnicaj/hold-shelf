@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "#/components/ui/button";
 import {
@@ -17,8 +16,9 @@ import {
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Dropdown Menu",
 	parameters: { docs: { story: { inline: false, height: "480px" } } },
 	component: DropdownMenu,
@@ -56,13 +56,10 @@ const meta = {
 			</DropdownMenuContent>
 		</DropdownMenu>
 	),
-} satisfies Meta<typeof DropdownMenu>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Closed: Story = {};
-export const Open: Story = {
+export const Closed = meta.story();
+export const Open = meta.story({
 	// Keep the surrounding controls available while inspecting the open example.
 	args: { modal: false },
 	play: async ({ canvas, canvasElement }) => {
@@ -81,8 +78,8 @@ export const Open: Story = {
 			),
 		);
 	},
-};
-export const KeyboardNavigation: Story = {
+});
+export const KeyboardNavigation = meta.story({
 	play: async ({ canvas, canvasElement }) => {
 		const trigger = canvas.getByRole("button", { name: "Article actions" });
 		const body = within(canvasElement.ownerDocument.body);
@@ -103,4 +100,4 @@ export const KeyboardNavigation: Story = {
 		);
 		await waitFor(() => expect(trigger).toHaveFocus());
 	},
-};
+});

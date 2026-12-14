@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { toast } from "sonner";
 import { fn } from "storybook/test";
 import { AppToaster } from "#/components/layout/app-toaster";
 import { Button } from "#/components/ui/button";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/Toasts",
 	component: AppToaster,
 	tags: ["!autodocs"],
@@ -39,9 +39,6 @@ const meta = {
 			</Button>
 		</div>
 	),
-} satisfies Meta<typeof AppToaster>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

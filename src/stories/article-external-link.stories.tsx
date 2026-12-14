@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ArticleExternalLink } from "#/components/articles/article-external-link";
 import { sampleArticle } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Articles/External link",
 	component: ArticleExternalLink,
 	args: {
@@ -13,9 +13,6 @@ const meta = {
 		onOpenArticle: fn(),
 		children: sampleArticle.title,
 	},
-} satisfies Meta<typeof ArticleExternalLink>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

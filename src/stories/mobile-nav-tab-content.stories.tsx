@@ -1,8 +1,8 @@
 import { BookOpen } from "@phosphor-icons/react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MobileNavTabContent } from "#/components/layout/mobile-nav-tab-content";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/Mobile tab",
 	component: MobileNavTabContent,
 	args: { icon: BookOpen, label: "Unread" },
@@ -13,11 +13,8 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof MobileNavTabContent>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const Active: Story = { args: { isActive: true } };
-export const Primary: Story = { args: { primary: true, label: "Save" } };
+export const Default = meta.story();
+export const Active = meta.story({ args: { isActive: true } });
+export const Primary = meta.story({ args: { primary: true, label: "Save" } });

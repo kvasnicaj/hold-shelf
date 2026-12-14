@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { TagsPage } from "#/components/tags/tags-page";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Pages/Tags",
 	component: TagsPage,
 	parameters: { layout: "fullscreen", routePath: "/app/tags" },
@@ -13,16 +13,13 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof TagsPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const Empty: Story = { parameters: { mockScenario: "empty" } };
-export const SelectedTag: Story = {
+export const Default = meta.story();
+export const Empty = meta.story({ parameters: { mockScenario: "empty" } });
+export const SelectedTag = meta.story({
 	parameters: { routePath: "/app/tags?tag=design" },
-};
-export const Phone: Story = {
+});
+export const Phone = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
+});

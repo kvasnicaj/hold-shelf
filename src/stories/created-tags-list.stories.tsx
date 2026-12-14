@@ -1,15 +1,12 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CreatedTagsList } from "#/components/tags/created-tags-list";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Tags/Created tags",
 	component: CreatedTagsList,
 	args: { created: ["Design", "Engineering", "Weekend reads"] },
-} satisfies Meta<typeof CreatedTagsList>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Several: Story = {};
-export const Single: Story = { args: { created: ["Design"] } };
-export const Empty: Story = { args: { created: [] } };
+export const Several = meta.story();
+export const Single = meta.story({ args: { created: ["Design"] } });
+export const Empty = meta.story({ args: { created: [] } });

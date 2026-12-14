@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Input } from "#/components/ui/input";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Input",
 	component: Input,
 	args: {
@@ -10,16 +10,13 @@ const meta = {
 		"aria-label": "Article URL",
 		className: "w-80 max-w-full",
 	},
-} satisfies Meta<typeof Input>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Empty: Story = {};
-export const Filled: Story = {
+export const Empty = meta.story();
+export const Filled = meta.story({
 	args: { defaultValue: "https://example.com/article" },
-};
-export const Invalid: Story = {
+});
+export const Invalid = meta.story({
 	args: { "aria-invalid": true, defaultValue: "not a link" },
-};
-export const Disabled: Story = { args: { disabled: true } };
+});
+export const Disabled = meta.story({ args: { disabled: true } });

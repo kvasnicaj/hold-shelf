@@ -1,17 +1,14 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { CreateTagDialog } from "#/components/tags/create-tag-dialog";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Tags/Create dialog",
 	component: CreateTagDialog,
 	args: { onCreate: fn(async () => {}) },
-} satisfies Meta<typeof CreateTagDialog>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
 	play: async ({ canvas, canvasElement, args }) => {
 		const trigger = canvas.getByRole("button", { name: "Create tag" });
 		await userEvent.click(trigger);
@@ -36,8 +33,8 @@ export const Default: Story = {
 		);
 		await waitFor(() => expect(trigger).toHaveFocus());
 	},
-};
-export const ErrorOnCreate: Story = {
+});
+export const ErrorOnCreate = meta.story({
 	args: {
 		onCreate: fn(async () => {
 			throw new Error("A tag with this name already exists.");
@@ -58,4 +55,4 @@ export const ErrorOnCreate: Story = {
 		await expect(input).toHaveAttribute("aria-invalid", "true");
 		await expect(dialog.getByRole("button", { name: "Create" })).toBeEnabled();
 	},
-};
+});

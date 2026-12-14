@@ -1,8 +1,8 @@
 import { BookOpen } from "@phosphor-icons/react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { NavLink } from "#/components/layout/nav-link";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/Navigation link",
 	component: NavLink,
 	args: {
@@ -20,11 +20,8 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof NavLink>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const Active: Story = { args: { isActive: true } };
-export const WithoutCount: Story = { args: { badge: undefined } };
+export const Default = meta.story();
+export const Active = meta.story({ args: { isActive: true } });
+export const WithoutCount = meta.story({ args: { badge: undefined } });

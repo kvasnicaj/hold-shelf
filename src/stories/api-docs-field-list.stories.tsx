@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ApiDocsFieldList } from "#/components/api-docs/api-docs-field-list";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Documentation/Fields",
 	component: ApiDocsFieldList,
 	args: {
@@ -27,10 +27,7 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ApiDocsFieldList>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Populated: Story = {};
-export const Empty: Story = { args: { fields: [] } };
+export const Populated = meta.story();
+export const Empty = meta.story({ args: { fields: [] } });

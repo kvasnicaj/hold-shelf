@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { LibraryBackupCard } from "#/components/library/library-backup-card";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Settings/Library backup",
 	component: LibraryBackupCard,
 	tags: ["!autodocs"],
@@ -12,9 +12,6 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof LibraryBackupCard>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

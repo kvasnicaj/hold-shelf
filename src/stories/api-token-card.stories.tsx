@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { ApiTokenCard } from "#/components/settings/api-token-card";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Settings/API token",
 	component: ApiTokenCard,
 	tags: ["!autodocs"],
@@ -13,12 +13,9 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ApiTokenCard>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
 	play: async ({ canvas }) => {
 		const generate = canvas.getByRole("button", { name: "Generate token" });
 		await waitFor(() => expect(generate).toBeEnabled());
@@ -33,7 +30,9 @@ export const Default: Story = {
 			canvas.queryByRole("textbox", { name: "New API token" }),
 		).not.toBeInTheDocument();
 	},
-};
-export const ExistingToken: Story = { parameters: { mockScenario: "token" } };
-export const Loading: Story = { parameters: { mockScenario: "loading" } };
-export const Failure: Story = { parameters: { mockScenario: "error" } };
+});
+export const ExistingToken = meta.story({
+	parameters: { mockScenario: "token" },
+});
+export const Loading = meta.story({ parameters: { mockScenario: "loading" } });
+export const Failure = meta.story({ parameters: { mockScenario: "error" } });

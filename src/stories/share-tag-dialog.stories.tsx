@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ShareTagDialog } from "#/components/tags/share-tag-dialog";
 import { sampleShare } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Tags/Sharing dialog",
 	component: ShareTagDialog,
 	args: {
@@ -13,14 +13,11 @@ const meta = {
 		onShareChange: fn(),
 	},
 	tags: ["!autodocs"],
-} satisfies Meta<typeof ShareTagDialog>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Private: Story = {};
-export const Shared: Story = {
+export const Private = meta.story();
+export const Shared = meta.story({
 	args: { initialShare: sampleShare },
 	parameters: { mockScenario: "token" },
-};
-export const Failure: Story = { parameters: { mockScenario: "error" } };
+});
+export const Failure = meta.story({ parameters: { mockScenario: "error" } });

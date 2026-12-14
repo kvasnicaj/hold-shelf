@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef } from "react";
 import { fn } from "storybook/test";
 import { CreateTagFormFields } from "#/components/tags/create-tag-form-fields";
 import { useStoryState } from "#/stories/use-story-state";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Tags/Create form fields",
 	component: CreateTagFormFields,
 	args: {
@@ -34,13 +34,10 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof CreateTagFormFields>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Empty: Story = {};
-export const Filled: Story = { args: { name: "Design" } };
-export const Failure: Story = {
+export const Empty = meta.story();
+export const Filled = meta.story({ args: { name: "Design" } });
+export const Failure = meta.story({
 	args: { name: "Design", error: "A tag with this name already exists." },
-};
+});

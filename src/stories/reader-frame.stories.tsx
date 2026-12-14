@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ReaderBody } from "#/components/article-reader/reader-body";
 import { ReaderCloseButton } from "#/components/article-reader/reader-close-button";
@@ -6,8 +5,9 @@ import { ReaderFrame } from "#/components/article-reader/reader-frame";
 import { Button } from "#/components/ui/button";
 import { sampleReader, sampleSettings } from "#/stories/fixtures";
 import { useStoryState } from "#/stories/use-story-state";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Reader/Frame",
 	component: ReaderFrame,
 	args: {
@@ -42,19 +42,16 @@ const meta = {
 			</>
 		);
 	},
-} satisfies Meta<typeof ReaderFrame>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Open: Story = {};
-export const Phone: Story = {
+export const Open = meta.story();
+export const Phone = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
-export const Wide: Story = {
+});
+export const Wide = meta.story({
 	globals: { viewport: { value: "wide", isRotated: false } },
-};
-export const KeyboardDismissal: Story = {
+});
+export const KeyboardDismissal = meta.story({
 	args: { open: false },
 	globals: { viewport: { value: "tablet", isRotated: false } },
 	play: async ({ canvas, canvasElement, args }) => {
@@ -73,4 +70,4 @@ export const KeyboardDismissal: Story = {
 		await expect(args.onClose).toHaveBeenCalledOnce();
 		await waitFor(() => expect(trigger).toHaveFocus());
 	},
-};
+});

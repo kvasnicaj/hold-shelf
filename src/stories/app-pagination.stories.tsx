@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { AppPagination } from "#/components/pagination/app-pagination";
 import { useStoryState } from "#/stories/use-story-state";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/App pagination",
 	component: AppPagination,
 	args: { page: 1, totalPages: 12, onPageChange: fn() },
@@ -19,12 +19,9 @@ const meta = {
 			/>
 		);
 	},
-} satisfies Meta<typeof AppPagination>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const FirstPage: Story = {
+export const FirstPage = meta.story({
 	play: async ({ canvas, args }) => {
 		await userEvent.click(
 			canvas.getByRole("link", { name: "Go to next page" }),
@@ -48,8 +45,8 @@ export const FirstPage: Story = {
 			"-1",
 		);
 	},
-};
-export const Middle: Story = { args: { page: 6 } };
-export const LastPage: Story = { args: { page: 12 } };
-export const FewPages: Story = { args: { totalPages: 3 } };
-export const SinglePage: Story = { args: { totalPages: 1 } };
+});
+export const Middle = meta.story({ args: { page: 6 } });
+export const LastPage = meta.story({ args: { page: 12 } });
+export const FewPages = meta.story({ args: { totalPages: 3 } });
+export const SinglePage = meta.story({ args: { totalPages: 1 } });

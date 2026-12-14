@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ArticleSortSelect } from "#/components/articles/article-sort-select";
 import { useStoryState } from "#/stories/use-story-state";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Articles/Sort select",
 	component: ArticleSortSelect,
 	args: { value: "newest", onChange: fn(), className: "w-44" },
@@ -19,11 +19,8 @@ const meta = {
 			/>
 		);
 	},
-} satisfies Meta<typeof ArticleSortSelect>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Newest: Story = {};
-export const Oldest: Story = { args: { value: "oldest" } };
-export const Title: Story = { args: { value: "title" } };
+export const Newest = meta.story();
+export const Oldest = meta.story({ args: { value: "oldest" } });
+export const Title = meta.story({ args: { value: "title" } });

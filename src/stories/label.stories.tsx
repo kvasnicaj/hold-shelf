@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Label",
 	component: Label,
 	args: { htmlFor: "story-label-input", children: "Article URL" },
@@ -19,9 +19,6 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof Label>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

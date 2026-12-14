@@ -1,12 +1,12 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "#/components/ui/button";
 import {
 	Tooltip,
 	TooltipContent,
 	TooltipTrigger,
 } from "#/components/ui/tooltip";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Tooltip",
 	parameters: { docs: { story: { inline: false, height: "480px" } } },
 	component: Tooltip,
@@ -19,10 +19,7 @@ const meta = {
 			<TooltipContent>Save a link (S)</TooltipContent>
 		</Tooltip>
 	),
-} satisfies Meta<typeof Tooltip>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const OnHover: Story = {};
-export const Open: Story = { args: { defaultOpen: true } };
+export const OnHover = meta.story();
+export const Open = meta.story({ args: { defaultOpen: true } });

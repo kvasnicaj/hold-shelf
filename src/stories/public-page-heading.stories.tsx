@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PublicPageHeading } from "#/components/public/public-page-heading";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Public/Page heading",
 	component: PublicPageHeading,
 	args: {
@@ -17,10 +17,7 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof PublicPageHeading>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const LeftAligned: Story = {};
-export const Centered: Story = { args: { align: "center" } };
+export const LeftAligned = meta.story();
+export const Centered = meta.story({ args: { align: "center" } });

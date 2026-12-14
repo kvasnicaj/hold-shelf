@@ -1,12 +1,15 @@
 import { withThemeByClassName } from "@storybook/addon-themes";
-import type { Preview, ReactRenderer } from "@storybook/react-vite";
+import type { ReactRenderer } from "@storybook/react-vite";
+import { definePreview } from "@storybook/react-vite";
 import { toast } from "sonner";
 import { resetMockApi } from "./mocks/api";
 import { resetMockAuth } from "./mocks/auth-client";
 import { StoryEnvironment } from "./story-environment";
 import "../src/styles.css";
+import addonA11y from "@storybook/addon-a11y";
+import addonDocs from "@storybook/addon-docs";
 
-const preview: Preview = {
+export default definePreview({
 	tags: ["autodocs"],
 	beforeEach: (context) => {
 		toast.dismiss();
@@ -72,29 +75,6 @@ const preview: Preview = {
 		controls: {
 			matchers: { color: /(background|color)$/i, date: /Date$/i },
 		},
-		options: {
-			storySort: {
-				order: [
-					"Brand",
-					"UI",
-					"Layout",
-					"Articles",
-					"Reader",
-					"Library",
-					"Tags",
-					"Home",
-					"Search",
-					"Save",
-					"Settings",
-					"Shortcuts",
-					"Theme",
-					"Public",
-					"Documentation",
-					"Pages",
-				],
-			},
-		},
 	},
-};
-
-export default preview;
+	addons: [addonDocs(), addonA11y()],
+});

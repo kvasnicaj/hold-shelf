@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { TrashDeleteDialog } from "#/components/library/trash-delete-dialog";
 import { Button } from "#/components/ui/button";
 import { sampleArticle } from "#/stories/fixtures";
 import { useStoryState } from "#/stories/use-story-state";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Library/Delete confirmation",
 	component: TrashDeleteDialog,
 	args: {
@@ -35,14 +35,11 @@ const meta = {
 			</>
 		);
 	},
-} satisfies Meta<typeof TrashDeleteDialog>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const OneArticle: Story = {};
-export const EmptyTrash: Story = { args: { all: true } };
-export const Pending: Story = { args: { pending: true } };
-export const Failure: Story = {
+export const OneArticle = meta.story();
+export const EmptyTrash = meta.story({ args: { all: true } });
+export const Pending = meta.story({ args: { pending: true } });
+export const Failure = meta.story({
 	args: { error: "Could not delete these articles. Please try again." },
-};
+});

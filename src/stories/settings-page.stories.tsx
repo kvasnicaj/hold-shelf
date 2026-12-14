@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SettingsPage } from "#/components/settings/settings-page";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Pages/Settings",
 	component: SettingsPage,
 	parameters: { layout: "fullscreen", routePath: "/app/settings" },
@@ -13,12 +13,9 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof SettingsPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const Phone: Story = {
+export const Default = meta.story();
+export const Phone = meta.story({
 	globals: { viewport: { value: "phone", isRotated: false } },
-};
+});

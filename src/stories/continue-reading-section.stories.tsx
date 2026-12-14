@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ContinueReadingSection } from "#/components/home/continue-reading-section";
-
 import { sampleContinueReading } from "#/stories/fixtures";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Home/Continue reading",
 	component: ContinueReadingSection,
 	args: { articles: sampleContinueReading },
@@ -15,13 +14,10 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ContinueReadingSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const InProgress: Story = {};
-export const Empty: Story = {
+export const InProgress = meta.story();
+export const Empty = meta.story({
 	args: { articles: [] },
 	parameters: { mockScenario: "empty" },
-};
+});

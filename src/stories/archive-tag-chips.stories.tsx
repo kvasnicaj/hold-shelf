@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ArchiveTagChips } from "#/components/archive/archive-tag-chips";
 import { sampleTags } from "#/stories/fixtures";
 import { useStoryState } from "#/stories/use-story-state";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Library/Tag chips",
 	component: ArchiveTagChips,
 	args: { tags: sampleTags, selectedTagIds: [], onChange: fn() },
@@ -27,13 +27,10 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ArchiveTagChips>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const AllTags: Story = {};
-export const Selected: Story = {
+export const AllTags = meta.story();
+export const Selected = meta.story({
 	args: { selectedTagIds: ["design", "engineering"] },
-};
-export const NoTags: Story = { args: { tags: [] } };
+});
+export const NoTags = meta.story({ args: { tags: [] } });

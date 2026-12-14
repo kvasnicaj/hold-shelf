@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AccountSummaryCard } from "#/components/settings/account-summary-card";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Settings/Account",
 	component: AccountSummaryCard,
 	tags: ["!autodocs"],
@@ -12,10 +12,9 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof AccountSummaryCard>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const SignedOut: Story = { parameters: { mockScenario: "signed-out" } };
+export const Default = meta.story();
+export const SignedOut = meta.story({
+	parameters: { mockScenario: "signed-out" },
+});

@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DocumentationSection } from "#/components/documentation/documentation-section";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Documentation/Section",
 	component: DocumentationSection,
 	args: {
@@ -18,9 +18,6 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof DocumentationSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

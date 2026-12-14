@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ArticlesHeader } from "#/components/articles/articles-header";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Articles/Header",
 	component: ArticlesHeader,
 	args: {
@@ -23,18 +23,15 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ArticlesHeader>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const Empty: Story = { args: { total: 0 } };
-export const SearchNoResults: Story = {
+export const Default = meta.story();
+export const Empty = meta.story({ args: { total: 0 } });
+export const SearchNoResults = meta.story({
 	args: {
 		total: 0,
 		searchValue: "no matches",
 		emptyStateMessage: "No articles match your search.",
 		emptyStateHint: undefined,
 	},
-};
+});

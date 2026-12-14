@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArchiveActionsCell } from "#/components/archive/archive-actions-cell";
 import { ArchiveActionsContext } from "#/components/archive/archive-actions-context";
 import { sampleArticle } from "#/stories/fixtures";
 import { archiveActions } from "#/stories/helpers";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Library/Actions cell",
 	component: ArchiveActionsCell,
 	args: { row: { original: sampleArticle } },
@@ -17,9 +17,6 @@ const meta = {
 			</ArchiveActionsContext.Provider>
 		),
 	],
-} satisfies Meta<typeof ArchiveActionsCell>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

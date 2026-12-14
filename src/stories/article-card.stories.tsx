@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent } from "storybook/test";
 import { ArticleCard } from "#/components/articles/article-card";
 import { sampleArticle, sampleArticles } from "#/stories/fixtures";
 import { articleActions } from "#/stories/helpers";
 import { useStoryState } from "#/stories/use-story-state";
+import preview from "../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
 	title: "Articles/Card",
 	component: ArticleCard,
 	args: { ...articleActions, article: sampleArticle, selected: false },
@@ -36,12 +36,9 @@ const meta = {
 			</div>
 		),
 	],
-} satisfies Meta<typeof ArticleCard>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Unread: Story = {
+export const Unread = meta.story({
 	play: async ({ canvas, args }) => {
 		await userEvent.tab();
 		const selection = canvas.getByRole("checkbox", {
@@ -61,11 +58,11 @@ export const Unread: Story = {
 			false,
 		);
 	},
-};
-export const Read: Story = { args: { article: sampleArticles[1] } };
-export const Selected: Story = {
+});
+export const Read = meta.story({ args: { article: sampleArticles[1] } });
+export const Selected = meta.story({
 	args: { selected: true, selectionMode: true },
-};
-export const WithoutTags: Story = {
+});
+export const WithoutTags = meta.story({
 	args: { article: { ...sampleArticle, tags: [] } },
-};
+});
